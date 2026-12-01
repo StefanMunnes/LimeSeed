@@ -1,3 +1,21 @@
+
+# LimeSeed 0.0.8
+
+- Deploy surveys directly to LimeSurvey (RemoteControl 2 API):
+  - Added `seed_to_ls()`, `tsv_to_ls()`, and `lsr_surveys()`.
+  - Implemented safety confirmations and reporting when replacing existing surveys.
+  - Added `lsr_set_seed_sid()` to manually record survey ID in the seed YAML while preserving comments and key order.
+
+- ls_codebook() function now takes also seed as input
+- E-Mail fields are now changeable survey settings
+- simplify imported single-language text fields to scalar YAML values instead
+  of nesting them below a language code
+- `seed_to_codebook()` function `fields` takes now exclusive list of used
+  elements, not additional to default basics (still used if NULL)
+- add validation for max length of question codes
+- codebook add page numbers for pdf output
+- correct style of help question option output
+
 # LimeSeed 0.0.7
 
 - codebook options: named `fields` labels, `rm_hidden`, and `rm_vars`
@@ -25,7 +43,7 @@
 # LimeSeed 0.0.3
 
 - new naming convention: remove sprout, all seed
-- standalone `validate_seed()` function with line by line reportign and df export
+- standalone `validate_seed()` function with line by line reporting and df export
 
 # LimeSeed 0.0.2
 

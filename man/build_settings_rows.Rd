@@ -2,13 +2,12 @@
 % Please edit documentation in R/survey_build.R
 \name{build_settings_rows}
 \alias{build_settings_rows}
-\title{Build S-rows (global survey settings)
-Uses names(LS_SETTINGS) directly - no separate S_ROW_FIELDS constant.}
+\title{Build S-rows (global survey settings)}
 \usage{
 build_settings_rows(s)
 }
 \description{
-Build S-rows (global survey settings)
-Uses names(LS_SETTINGS) directly - no separate S_ROW_FIELDS constant.
+\code{sid} is included only when it has a non-empty value. A missing \code{sid} row
+lets LimeSurvey assign a new survey ID during import.
 }
 \keyword{internal}

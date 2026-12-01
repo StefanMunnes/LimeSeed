@@ -7,5 +7,9 @@ img/
 
 TODO.md
 
+.vscode/
+.posit/
 
 /.quarto/
+
+**/*.quarto_ipynb

@@ -27,7 +27,8 @@ test_that("build_settings_rows and build_lang_rows produce the expected named ro
   sl_rows <- build_lang_rows(settings, "en")
   sl_names <- vapply(sl_rows, `[[`, character(1), "name")
 
-  expect_length(s_rows, length(LS_SETTINGS))
+  s_row_fields <- setdiff(names(LS_SETTINGS), "sid")
+  expect_length(s_rows, length(s_row_fields))
   expect_true(all(vapply(s_rows, `[[`, character(1), "class") == "S"))
   expect_true("format" %in% vapply(s_rows, `[[`, character(1), "name"))
 

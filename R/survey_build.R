@@ -36,10 +36,16 @@ all_languages <- function(s) {
 
 
 #' Build S-rows (global survey settings)
-#' Uses names(LS_SETTINGS) directly - no separate S_ROW_FIELDS constant.
+#'
+#' `sid` is included only when it has a non-empty value. A missing `sid` row
+#' lets LimeSurvey assign a new survey ID during import.
 #' @keywords internal
 build_settings_rows <- function(s) {
-  lapply(names(LS_SETTINGS), function(field) {
+  s_fields <- names(LS_SETTINGS)
+  if (is.null(s$sid) || !nzchar(as.character(s$sid))) {
+    s_fields <- setdiff(s_fields, "sid")
+  }
+  lapply(s_fields, function(field) {
     ls_row(class = "S", name = field, text = as.character(s[[field]] %||% ""))
   })
 }
@@ -49,7 +55,7 @@ build_settings_rows <- function(s) {
 #' @keywords internal
 build_lang_rows <- function(s, lang) {
   sl_fields <- list(
-    surveyls_survey_id = as.character(s$sid),
+    surveyls_survey_id = as.character(s$sid %||% ""),
     surveyls_language = lang
   )
 

@@ -10,7 +10,8 @@ test_that("build_lsdf returns a character-only data frame using LS_COLUMNS", {
 test_that("build_lsdf creates the expected core row classes and row content", {
   df <- suppressMessages(build_lsdf(radio_seed()))
 
-  expect_equal(sum(df[["class"]] == "S"), length(LS_SETTINGS))
+  s_row_fields <- setdiff(names(LS_SETTINGS), "sid")
+  expect_equal(sum(df[["class"]] == "S"), length(s_row_fields))
   expect_equal(sum(df[["class"]] == "SL"), 24L)
   expect_equal(sum(df[["class"]] == "G"), 1L)
   expect_equal(sum(df[["class"]] == "Q"), 1L)
@@ -95,4 +96,25 @@ test_that("build_lsdf emits quota rows with sequential ids and mapped fields", {
 test_that("build_lsdf errors when required top-level seed components are missing", {
   expect_error(build_lsdf(list(structure = list())), "settings")
   expect_error(build_lsdf(list(settings = list(language = "de"))), "structure")
+})
+
+test_that("a stored sid appears as an S row", {
+  seed <- radio_seed()
+  seed$settings$sid <- 123456
+  df <- suppressMessages(build_lsdf(seed))
+
+  s_rows <- df[df[["class"]] == "S", ]
+  expect_equal(s_rows$text[s_rows$name == "sid"], "123456")
+  expect_equal(
+    sum(df[["class"]] == "S"),
+    length(LS_SETTINGS)
+  )
+})
+
+test_that("a missing sid is omitted from S rows", {
+  df <- suppressMessages(build_lsdf(radio_seed()))
+  s_rows <- df[df[["class"]] == "S", ]
+
+  expect_false(any(s_rows$name == "sid"))
+  expect_equal(sum(df[["class"]] == "S"), length(LS_SETTINGS) - 1L)
 })

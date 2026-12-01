@@ -1,8 +1,11 @@
 # LimeSeed <img src="man/figures/logo.svg" align="right" height="120" />
 
-**Author your LimeSurvey questionnaires in YAML — export to TSV in one call.**
+**Author, validate, and deploy LimeSurvey questionnaires from YAML.**
 
-LimeSeed is an R package that allows you to define surveys as human-readable YAML files and compile them into TSV format for import into [LimeSurvey](https://www.limesurvey.org).
+LimeSeed is an R package that lets you define surveys as human-readable YAML
+files and deploy them directly to your hosted [LimeSurvey](https://www.limesurvey.org)
+via API. TSV export is available as a backup for
+manual imports, review, and archival workflows.
 
 Avoid tedious and error-prone manual clicking through the web interface. Edit your survey in your preferred coding environment, collaborate with colleagues, and share and publish it seamlessly.
 
@@ -46,14 +49,16 @@ Because the seed is just data, you can:
 
 ## Pipeline
 
-LimeSeed follows a simple, three-stage pipeline for turning survey definitions (Seed) into LimeSurvey import files (TSV):
+LimeSeed validates and compiles a seed before deployment. The normal route is
+direct API deployment; the TSV route remains available when an installation
+does not expose the API or when a manual import file is required.
 
-1. **Load & Validate** – validate_seed() checks and normalizes the seed (internally using load_seed() to support multiple input formats such as YAML file, folders with YAML files, or R lists).
-2. **Build** – build_lsdf() compiles the validated seed into a structured data frame.
-3. **Write** – write_lsdf() exports the data frame as a TSV file ready for import.
-
-The convenience wrapper **seed_to_tsv()** runs this full pipeline in a single call.
-For more control, each stage can also be used independently to inspect, modify, or debug the survey before export.
+1. **Load & validate** – `load_seed()` and `validate_seed()` normalize and
+   check YAML files, YAML folders, and R lists.
+2. **Build** – `build_lsdf()` compiles the validated seed into LimeSurvey TSV
+   rows.
+3. **Deploy or export** – `seed_to_ls()` sends the built TSV directly to
+   LimeSurvey. `seed_to_tsv()` writes the same TSV to disk for manual import.
 
 ```mermaid
 flowchart LR
@@ -66,29 +71,35 @@ flowchart LR
     B --> C
 
 
-    %% ── Main wrapper ───────────────────────
-    subgraph C["seed_to_tsv()"]
+    %% ── Build ──────────────────────────────
+    subgraph C["Build survey"]
         direction LR
 
         D["validate_seed()\n ↪ load_seed()"]
         E["build_lsdf()"]
-        F["write_lsdf()"]
 
-        D --> E --> F
+        D --> E
     end
 
-    %% ── Output ─────────────────────────────
-    G[[survey.tsv]]
-    H[(LimeSurvey Import)]
+    %% ── Primary deployment route ───────────
+    F["seed_to_ls()\nRemoteControl 2 API"]
+    G[(LimeSurvey survey)]
 
-    C --> G --> H
+    %% ── Backup TSV route ───────────────────
+    H["seed_to_tsv()\nwrite_lsdf()"]
+    I[[survey.tsv]]
+    J[(Manual LimeSurvey import)]
+
+    C --> F --> G
+    C -. backup/manual route .-> H --> I --> J
 
     %% ── Styling ────────────────────────────
     classDef input fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
     classDef wrapper fill:#e3f2fd,stroke:#1565c0,stroke-width:2px;
     classDef validate fill:#fff3e0,stroke:#ef6c00,stroke-width:2px;
     classDef build fill:#f3e5f5,stroke:#6a1b9a,stroke-width:2px;
-    classDef write fill:#e0f2f1,stroke:#00695c,stroke-width:2px;
+    classDef deploy fill:#e0f2f1,stroke:#00695c,stroke-width:2px;
+    classDef backup fill:#fff3e0,stroke:#ef6c00,stroke-width:2px;
     classDef output fill:#fffde7,stroke:#f9a825,stroke-width:2px;
     classDef external fill:#eeeeee,stroke:#616161,stroke-width:2px;
 
@@ -96,9 +107,9 @@ flowchart LR
     class C wrapper;
     class D validate;
     class E build;
-    class F write;
-    class G output;
-    class H external;
+    class F deploy;
+    class G,J external;
+    class H,I backup;
 ```
 
 ---
@@ -114,13 +125,19 @@ library(LimeSeed)
 
 ## Quick Start
 
-### One-liner — YAML seed file directly to TSV
+### One-liner — YAML seed file directly to LimeSurvey
 
 ```r
-seed_to_tsv("my_survey.yaml", "output/my_survey.tsv")
+Sys.setenv(
+  LIMESURVEY_URL = "https://limesurvey.example.org",
+  LIMESURVEY_USER = "deploy",
+  LIMESURVEY_PASSWORD = "..."
+)
+
+seed_to_ls("my_survey.yaml")
 ```
 
-### Step-by-step — modify before exporting
+### Step-by-step — modify before deploying
 
 ```r
 # Stage 1 — load and normalise
@@ -131,21 +148,33 @@ seed$settings$anonymized <- "N"
 seed$structure$Demographics$Age$mandatory <- "Y"
 seed <- set_question_options(seed, list(hide_tip = 1, input_size = 4))
 
-# Stage 3 — compile and export
-seed_to_tsv(seed, "output/my_survey.tsv")
+# Stage 3 — deploy
+seed_to_ls(seed)
 ```
 
 Use `set_question_options()` to bulk-change question options on the seed before
 validation/building. The helper applies each option only to question types that
 support it and warns when an option is unknown or a value is invalid. The same
-bulk override can be passed directly to the wrapper:
+bulk override can be passed directly to the deployment wrapper:
 
 ```r
-seed_to_tsv(
+seed_to_ls(
   seed,
-  "output/my_survey.tsv",
   question_options = list(hide_tip = 1, input_size = 4)
 )
+```
+
+### TSV backup or manual-import route
+
+Use `seed_to_tsv()` when direct API deployment is unavailable, when a survey
+must be imported manually, or when you want to keep the exact deployment TSV:
+
+```r
+# Standalone TSV export for manual import
+seed_to_tsv("my_survey.yaml", "output/my_survey.tsv")
+
+# Deploy and retain the exact TSV used by the API
+seed_to_ls("my_survey.yaml", tsv_file = "output/my_survey.tsv")
 ```
 
 ### Programmatic seed — no YAML file needed
@@ -433,4 +462,100 @@ ls_codebook(
   html_mode = "render"
 )
 
+```
+
+## Deploy: Direct Import via the RemoteControl 2 API
+
+Instead of uploading the TSV by hand, LimeSeed can deploy the survey directly
+to your LimeSurvey installation through the RemoteControl 2 API. The survey ID
+lives in the seed as `settings$sid`. Leave it `NULL` on the first run; LimeSurvey
+assigns an ID and LimeSeed writes it back. The same ID is then reused on every
+revision:
+
+```r
+Sys.setenv(
+  LIMESURVEY_URL = "https://limesurvey.example.org",
+  LIMESURVEY_USER = "deploy",
+  LIMESURVEY_PASSWORD = "..."
+)
+
+seed_to_ls("survey.yaml")                   # test deployment; confirmation on replacement
+seed_to_ls("survey.yaml", test = FALSE, confirm_sid = 123456)
+
+# same options as seed_to_tsv()
+seed_to_ls("survey.yaml", codebook = "codebook.html", open_ls = TRUE)
+seed_to_ls("survey.yaml", tsv_file = "output/survey.tsv")
+
+# transport only: deploy any LimeSurvey TSV, e.g. from another source
+tsv_to_ls("output/survey.tsv", sid = 123456)
+
+lsr_surveys()                                 # sid, title, active, answer_count
+lsr_set_seed_sid("survey.yaml", sid = 123456)
+lsr_open_ls(123456)
+```
+
+Every deploy returns a small summary object (`action`, `sid`,
+`previous_sid`, `title`, `url`, ...) so you never have to compare IDs by hand.
+
+### Deploy policy
+
+- **Test mode (`test = TRUE`) is the default.** If the stored SID exists,
+  LimeSeed reports the existing survey and asks for the exact SID before
+  deleting and recreating it.
+- **Production mode (`test = FALSE`) uses the same confirmation.** Use
+  `confirm_sid = <sid>` for a non-interactive exact-SID confirmation.
+- To create a new survey instead of replacing the current one, set
+  `settings$sid: null` in the YAML before deployment. The newly assigned SID
+  is then written back when `write_sid = TRUE`.
+- If LimeSurvey assigns a different SID after an import attempt, the requested
+  SID may belong to a survey that is not visible to the configured API user.
+  LimeSeed stops, attempts to remove the unintended newly created survey, and
+  tells you to choose another SID or set `settings$sid: null`.
+
+### A note on survey URLs
+
+Replacement deletes and recreates the survey. Stored responses, tokens, and
+other survey state must be treated as lost. The confirmation report is shown
+before deletion; canceling leaves the existing survey unchanged.
+
+`tsv_file` retains the exact TSV used for deployment. Without it, LimeSeed uses
+a temporary TSV and removes it after the deployment finishes.
+
+---
+
+### Import an existing LimeSurvey TSV export
+
+Use `tsv_to_seed()` to convert a LimeSurvey survey-structure export back into
+the LimeSeed format. Without a `seed` output argument, the function returns a
+nested R list that can be inspected or modified:
+
+```r
+seed <- tsv_to_seed("limesurvey_survey_123456.tsv")
+seed$settings$anonymized <- "Y"
+```
+
+For single-language surveys, translated fields such as `titles`,
+`questionTexts`, subquestions, and answer options are written as plain scalar
+values. Named language mappings are used only when the TSV is multilingual.
+
+Provide `seed` to write YAML instead. A YAML filename creates one combined
+file, a folder creates separate component files, and a named character vector
+selects explicit component filenames:
+
+```r
+# One YAML file containing settings, structure, and optional quota
+tsv_to_seed("limesurvey_survey_123456.tsv", "survey.yml")
+
+# Folder containing settings.yml, structure.yml, and optional quota.yml
+tsv_to_seed("limesurvey_survey_123456.tsv", "survey-yaml")
+
+# Explicit component paths (one to three entries)
+tsv_to_seed(
+  "limesurvey_survey_123456.tsv",
+  c(
+    settings = "yaml/settings.yml",
+    structure = "yaml/structure.yml",
+    quota = "yaml/quota.yml"
+  )
+)
 ```

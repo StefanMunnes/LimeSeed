@@ -2378,7 +2378,7 @@ resolve_question_type <- function(qst_code, qst_data) {
 LS_SETTINGS <- list(
   "sid" = list(
     description = list(de = "Umfrage-ID.", en = "Survey ID."),
-    default = 1L,
+    default = NULL, # absent = let LimeSurvey assign one
     valid = .is_num
   ),
   "gsid" = list(
@@ -2414,11 +2414,11 @@ LS_SETTINGS <- list(
   ),
   "format" = list(
     description = list(
-      de = "Umfrageformat (G = Gruppe für Gruppe, Q = Frage für Frage, A = Alles auf einer Seite).",
-      en = "Survey format (G = Group by group, Q = Question by question, A = All in one)."
+      de = "Umfrageformat (G = Gruppe für Gruppe, S = Frage für Frage, A = Alles auf einer Seite).",
+      en = "Survey format (G = Group by group, S = Question by question, A = All in one)."
     ),
     default = "G",
-    valid = c("G", "Q", "A")
+    valid = c("G", "S", "A")
   ),
   "savetimings" = list(
     description = list(

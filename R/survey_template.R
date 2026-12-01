@@ -482,7 +482,11 @@ print.lst_template_result <- function(x, ...) {
     if (field %in% c("language", "additional_languages")) {
       next
     }
-    settings[[field]] <- LS_SETTINGS[[field]]$default %||% ""
+    # Skip settings without a default instead of emitting empty keys.
+    if (is.null(LS_SETTINGS[[field]]$default)) {
+      next
+    }
+    settings[[field]] <- LS_SETTINGS[[field]]$default
   }
 
   extra_fields <- setdiff(fields, names(LS_SETTINGS))
