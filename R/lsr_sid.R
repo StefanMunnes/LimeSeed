@@ -4,7 +4,7 @@
 # `sid` is seed metadata (see LS_SETTINGS, s_row = FALSE).
 # After a deployment the ID is written back to the seed file with a surgical
 # text edit so comments, key order, and quoting are preserved.
-#' Set the LimeSurvey survey ID in a seed
+#' Write the LimeSurvey survey ID to a seed
 #'
 #' Updates `settings$sid` in memory and, when a YAML settings file can be
 #' determined, writes the value back while preserving comments and key order.
@@ -14,7 +14,7 @@
 #' @param file Optional YAML settings path.
 #' @return The updated seed, invisibly.
 #' @export
-lsr_set_seed_sid <- function(seed, sid, file = NULL) {
+lsr_write_sid <- function(seed, sid, file = NULL) {
   if (!.is_num(sid)) {
     stop("`sid` must be a survey ID (numeric).", call. = FALSE)
   }

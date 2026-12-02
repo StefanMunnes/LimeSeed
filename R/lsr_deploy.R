@@ -344,7 +344,7 @@ tsv_to_ls <- function(tsv, sid = NULL, test = TRUE, confirm_sid = NULL,
         call. = FALSE
       )
     } else {
-      suppressMessages(lsr_set_seed_sid(seed, sid = result$sid, file = path))
+      suppressMessages(lsr_write_sid(seed, sid = result$sid, file = path))
       if (sid_was_missing) {
         message(
           "First deployment completed: LimeSurvey assigned sid ",

@@ -248,10 +248,10 @@
 #' @return A data frame with one row per survey.
 #' @examples
 #' \dontrun{
-#' lsr_surveys()
+#' lsr_list_surveys()
 #' }
 #' @export
-lsr_surveys <- function() {
+lsr_list_surveys <- function() {
   client <- .lsr_connect()
   on.exit(.lsr_disconnect(client), add = TRUE)
   .lsr_surveys(client)
