@@ -1,11 +1,20 @@
+# LimeSeed 0.0.9
+
+- import LimeSurvey TSV survey exports with `tsv_to_seed()` as an R seed
+  object, one combined YAML file, a folder of component files, or explicitly
+  named `settings`, `structure`, and `quota` files
+- extend RemoteControl deployment support with helpers to activate surveys and
+  participant tables, add/list participants and tokens, send invitations,
+  retrieve fieldwork summaries, and export response data
+- add more API remote functions to activate survey/participants and get different data (participants, summary, data)
 
 # LimeSeed 0.0.8
 
 - Deploy surveys directly to LimeSurvey (RemoteControl 2 API):
-  - Added `seed_to_ls()`, `tsv_to_ls()`, and `lsr_surveys()`.
-  - Implemented safety confirmations and reporting when replacing existing surveys.
-  - Added `lsr_set_seed_sid()` to manually record survey ID in the seed YAML while preserving comments and key order.
 
+  - Added `seed_to_ls()`, `tsv_to_ls()`, and `lsr_list_surveys()`.
+  - Implemented safety confirmations and reporting when replacing existing surveys.
+  - Added `lsr_write_sid()` to manually record survey ID in the seed YAML while preserving comments and key order.
 - ls_codebook() function now takes also seed as input
 - E-Mail fields are now changeable survey settings
 - simplify imported single-language text fields to scalar YAML values instead
@@ -48,7 +57,7 @@
 # LimeSeed 0.0.2
 
 - new code base: remove dependency from limonaid
-- explicit definitions for every question, options, and quota in `survey_defs.R` vor validation and helper functions 
+- explicit definitions for every question, options, and quota in `survey_defs.R` vor validation and helper functions
 
 # LimeSeed 0.0.1
 

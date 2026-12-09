@@ -1,20 +1,28 @@
 Package: LimeSeed
 Title: Use a structured YAML file as a survey source for LimeSurvey
-Version: 0.0.8
+Version: 0.0.9
 Author: Stefan Munnes [aut, cre]
 Maintainer: Stefan Munnes <munnes@wzb.eu>
 Description: Avoid extensive manual clicking in the LimeSurvey web interface by creating and editing a user- and coding-friendly YAML file. This package converts that structured input into a format that can be imported directly into LimeSurvey to create a new survey. With this file-oriented approach, the full survey structure, content, and revision history remain part of your coding workflow.
 Depends:
     R (>= 4.1.0)
 License: MIT + file LICENSE
+URL: https://stefanmunnes.github.io/LimeSeed, https://github.com/StefanMunnes/LimeSeed/
+BugReports: https://github.com/StefanMunnes/LimeSeed/issues
 Imports:
     httr2,
     jsonlite,
     quarto,
     yaml
 Suggests:
-    testthat (>= 3.0.0)
+    htmlwidgets,
+    knitr,
+    pkgdown,
+    rmarkdown,
+    testthat (>= 3.0.0),
+    visNetwork
 Config/testthat/edition: 3
+VignetteBuilder: knitr
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.1

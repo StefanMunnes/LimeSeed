@@ -124,7 +124,7 @@ test_that("add_valid annotates printed templates without changing returned objec
 
   expect_s3_class(settings, "lst_template_result")
   expect_equal(settings$language, "en")
-  expect_true(any(grepl("format: \"G\"  # valid: G \\| Q \\| A", printed)))
+  expect_true(any(grepl("format: \"G\"  # valid: G \\| S \\| A", printed)))
   expect_true(any(grepl("titles:  # multilingual", printed)))
   expect_true(any(grepl("admin: \"\"  # text", printed)))
 })

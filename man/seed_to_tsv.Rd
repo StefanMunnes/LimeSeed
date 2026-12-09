@@ -48,6 +48,9 @@ Convenience wrapper that runs the full three-stage pipeline —
 \code{\link[=load_seed]{load_seed()}} → \code{\link[=validate_seed]{validate_seed()}} -> \code{\link[=build_lsdf]{build_lsdf()}} → \code{\link[=write_lsdf]{write_lsdf()}} — in a single call.
 Use this with prepared seed file(s) or programmatic created or modified seed object.
 Always stops on errors.
+Dual-scale answer keys ending in \verb{_0} or \verb{_1} and text/numeric array
+subquestion keys ending in \verb{_y} or \verb{_x} are converted to LimeSurvey codes
+and scale columns when the TSV is built. See \code{\link[=tsv_to_seed]{tsv_to_seed()}}.
 }
 \examples{
 \dontrun{

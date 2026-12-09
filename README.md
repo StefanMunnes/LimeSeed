@@ -489,13 +489,47 @@ seed_to_ls("survey.yaml", tsv_file = "output/survey.tsv")
 # transport only: deploy any LimeSurvey TSV, e.g. from another source
 tsv_to_ls("output/survey.tsv", sid = 123456)
 
-lsr_surveys()                                 # sid, title, active, answer_count
-lsr_set_seed_sid("survey.yaml", sid = 123456)
+lsr_list_surveys()                            # sid, title, active, answer_count
+lsr_write_sid("survey.yaml", sid = 123456)
 lsr_open_ls(123456)
 ```
 
 Every deploy returns a small summary object (`action`, `sid`,
 `previous_sid`, `title`, `url`, ...) so you never have to compare IDs by hand.
+
+### Activate, invite, and collect
+
+Activation is explicit: deploy first, review the result, then activate the
+survey. For invitation-only surveys, activate the participant table before
+adding participants and sending invitations. The same helpers accept a numeric
+survey ID or the deployment result.
+
+```r
+deployment <- seed_to_ls("survey.yaml", test = FALSE, confirm_sid = 123456)
+lsr_activate_survey(deployment)
+lsr_activate_tokens(deployment, attributes = "sample_group")
+
+added <- lsr_add_participants(
+  deployment,
+  data.frame(
+    firstname = c("Ada", "Grace"),
+    lastname = c("Lovelace", "Hopper"),
+    email = c("ada@example.org", "grace@example.org"),
+    sample_group = c("treatment", "control")
+  )
+)
+lsr_invite_participants(deployment, tid = added$tid)
+
+lsr_survey_summary(deployment)
+lsr_participants(deployment, unused = TRUE, attributes = "sample_group")
+responses <- lsr_export_responses(deployment, completion = "complete")
+```
+
+Participants/tokens are invitee records; responses are submitted answer data.
+`lsr_export_responses()` returns CSV exports as a data frame by default, or
+writes the decoded export to `file` when a file path is supplied. The
+RemoteControl API must be enabled under LimeSurvey's global **Interfaces**
+settings, and the API account must have the required survey permissions.
 
 ### Deploy policy
 
@@ -559,3 +593,96 @@ tsv_to_seed(
   )
 )
 ```
+
+Written files are reported with absolute paths. Group keys use the TSV's
+primary-language group names; empty or repeated names receive unique keys with a
+warning. See the array conventions below for special question types.
+
+### Dual-scale and two-axis arrays
+
+For `array dual scale` (type `1`), append `_0` or `_1` to answer keys:
+
+```yaml
+dual:
+  type: array dual scale
+  questionTexts: Rate this item on both scales
+  subquestions:
+    SQ1: Item
+  answerOptions:
+    A1_0: First scale
+    A1_1: Second scale
+```
+
+For `array text` (`;`) and `array numbers` (`:`), use one `subquestions`
+mapping with `_y` for rows and `_x` for columns:
+
+```yaml
+matrix:
+  type: array text
+  questionTexts: Enter values
+  subquestions:
+    SQ1_y: Row
+    SQ1_x: Column
+```
+
+`seed_to_tsv()` strips these suffixes and writes the LimeSurvey `type/scale`
+column: `0` for `_0` and `_y`, `1` for `_1` and `_x`. `tsv_to_seed()` restores
+the suffixes without adding `type.scale` fields. Other subquestion metadata and
+multilingual texts can still be specified. Legacy text/numeric arrays with X
+axis entries in `answerOptions` remain supported. Validate and review imported
+surveys: other TSV features may still be lost.
+
+## Inspect filter dependencies
+
+Use `inspect_filters()` to check whether relevance expressions reference
+existing, earlier questions and to inspect filters inherited by complete
+groups. It accepts a structure/full YAML file, a loaded list, or the data frame
+returned by `build_lsdf()`:
+
+```r
+filters <- inspect_filters("structure.yml")
+
+filters$valid          # TRUE when every dependency is valid
+filters$nodes          # ordered questions and inherited filter state
+filters$dependencies   # one row per source -> filtered element
+filters$group_members  # questions included by group-level filters
+```
+
+Writing a Markdown report stores the summary and all report tables:
+
+```r
+filters <- inspect_filters("structure.yml", file = "filter-report.md")
+```
+
+For an interactive overview, use `visualize_filters()`. Groups are ordered from
+left to right, and every top-level question is placed from top to bottom inside
+its group column. A group filter points once to the highlighted group header
+instead of drawing an arrow to every included question. By default,
+subquestions are shown only when they have their own filter or participate in a
+dependency; use `include_unfiltered = TRUE` to include the remaining
+subquestions.
+
+```r
+# Complete filter network with interactive variable/group selectors
+visualize_filters("structure.yml")
+
+# Only the upstream and downstream chain around one variable
+visualize_filters("structure.yml", focus = "employment")
+
+# Add subquestions that do not participate in a filter
+visualize_filters(
+  "structure.yml",
+  include_unfiltered = TRUE,
+  file = "filter-flow.html"
+)
+```
+
+The HTML is always a standalone file: JavaScript, CSS, and image resources are
+embedded directly, and Pandoc is not required.
+
+Use `direction = "upstream"` or `"downstream"` together with `focus` to limit
+the chain further. Direct filters, group filters, unresolved references, and
+structural parent-child links use different colors and explanatory tooltips.
+See [FILTERS.md](FILTERS.md) for the complete inspection and visualization
+reference, including input formats, report tables, identifiers, and tuning
+examples.

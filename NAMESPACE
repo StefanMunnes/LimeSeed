@@ -29,6 +29,7 @@ export(seed_to_ls)
 export(seed_to_tsv)
 export(set_question_options)
 export(tsv_to_ls)
+export(tsv_to_seed)
 export(validate_seed)
 export(write_lsdf)
 importFrom(tools,
