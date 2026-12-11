@@ -646,6 +646,19 @@ print.lst_template_result <- function(x, ...) {
     q$subquestions <- .lst_example_subquestions(lang, example)
   }
 
+  if (code == "1") {
+    q$answerOptions <- list(
+      A1_0 = .lst_text(lang, "First scale", "Erste Skala"),
+      A1_1 = .lst_text(lang, "Second scale", "Zweite Skala")
+    )
+  }
+  if (code %in% c(";", ":")) {
+    q$subquestions <- list(
+      SQ1_y = .lst_text(lang, "Row 1", "Zeile 1"),
+      SQ1_x = .lst_text(lang, "Column 1", "Spalte 1")
+    )
+  }
+
   if (full) {
     q <- c(q, .lst_full_question_options(code, lang))
   }

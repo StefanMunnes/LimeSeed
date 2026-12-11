@@ -111,6 +111,11 @@ build_id_map <- function(structure) {
       for (sq_code in names(sqs)) {
         new_id(paste0("SQ:", qst_code, ":", sq_code))
       }
+      if (isTRUE(resolve_question_type(qst_code, qst_data) %in% c(";", ":"))) {
+        for (ans_code in names(qst_data$answerOptions %||% list())) {
+          new_id(paste0("AX:", qst_code, ":", ans_code))
+        }
+      }
     }
   }
 
@@ -119,6 +124,31 @@ build_id_map <- function(structure) {
 
 
 # ══ Structure rows ════════════════════════════════════════════════════════════
+
+# Decode suffix conventions without changing unrelated question types.
+.ls_suffix_parts <- function(code, pattern, scale_map, default = "0") {
+  if (grepl(pattern, code)) {
+    suffix <- sub(paste0("^.*", pattern), "\\1", code)
+    return(list(code = sub(pattern, "", code), scale = unname(scale_map[[suffix]])))
+  }
+  list(code = code, scale = default)
+}
+
+.ls_axis_parts <- function(code, data) {
+  parts <- .ls_suffix_parts(code, "_(x|y)$", c(x = "1", y = "0"))
+  if (!grepl("_(x|y)$", code)) {
+    parts$scale <- as.character(sq_attr(data, "type.scale", "0"))
+  }
+  parts
+}
+
+.ls_answer_parts <- function(code, data) {
+  parts <- .ls_suffix_parts(code, "_([01])$", c("0" = "0", "1" = "1"))
+  if (!grepl("_([01])$", code)) {
+    parts$scale <- as.character(ans_attr(data, "type.scale", "0"))
+  }
+  parts
+}
 
 #' Build all G/Q/SQ/A/QTAM rows for one language block
 #' @keywords internal
@@ -262,14 +292,19 @@ build_question_rows <- function(
   for (sq_code in names(sqs)) {
     sq_data <- sqs[[sq_code]]
     sq_id <- id_map[[paste0("SQ:", qst_code, ":", sq_code)]]
+    sq_parts <- if (ls_type %in% c(";", ":")) {
+      .ls_axis_parts(sq_code, sq_data)
+    } else {
+      list(code = sq_code, scale = as.character(sq_attr(sq_data, "type.scale", 0)))
+    }
 
     rows <- c(
       rows,
       list(ls_row(
         id = sq_id,
         class = "SQ",
-        type.scale = as.character(sq_attr(sq_data, "type.scale", 0)),
-        name = as.character(sq_code),
+        type.scale = sq_parts$scale,
+        name = sq_parts$code,
         relevance = as.character(sq_attr(sq_data, "relevance", 1)),
         text = sq_text_fb(sq_data, lang, primary_lang),
         help = sq_field_fb(sq_data, "helpTexts", lang, primary_lang),
@@ -281,18 +316,39 @@ build_question_rows <- function(
     )
   }
 
+  # Legacy text/numeric arrays used answerOptions for the X axis.
+  if (ls_type %in% c(";", ":")) {
+    for (ans_code in names(qst_data$answerOptions %||% list())) {
+      ans_data <- qst_data$answerOptions[[ans_code]]
+      rows <- c(rows, list(ls_row(
+        id = id_map[[paste0("AX:", qst_code, ":", ans_code)]],
+        class = "SQ",
+        type.scale = "1",
+        name = ans_code,
+        relevance = as.character(ans_attr(ans_data, "relevance", "1")),
+        text = ans_text_fb(ans_data, lang, primary_lang),
+        language = lang
+      )))
+    }
+  }
+
   # ── A rows ────────────────────────────────────────────────────────────────
   # M-type: answer options are stored as subquestions in LimeSurvey's TSV.
-  if (ls_type != "M" && !is.null(qst_data$answerOptions)) {
+  if (!ls_type %in% c("M", ";", ":") && !is.null(qst_data$answerOptions)) {
     for (ans_code in names(qst_data$answerOptions)) {
       ans_data <- qst_data$answerOptions[[ans_code]]
+      ans_parts <- if (ls_type == "1") {
+        .ls_answer_parts(ans_code, ans_data)
+      } else {
+        list(code = ans_code, scale = as.character(ans_attr(ans_data, "type.scale", 0)))
+      }
       rows <- c(
         rows,
         list(ls_row(
           id = qst_id, # A rows reuse the parent question's id
           class = "A",
-          type.scale = as.character(ans_attr(ans_data, "type.scale", 0)),
-          name = as.character(ans_code),
+          type.scale = ans_parts$scale,
+          name = ans_parts$code,
           relevance = as.character(ans_attr(ans_data, "relevance", "")),
           text = ans_text_fb(ans_data, lang, primary_lang),
           language = lang

@@ -339,6 +339,7 @@ validate_structure <- function(structure, settings, add) {
 
       for (struct_key in c("answerOptions", "subquestions")) {
         if (
+          !(ls_type %in% c(";", ":") && struct_key == "answerOptions") &&
           !struct_key %in% type_spec$requires &&
             length(qst_data[[struct_key]] %||% list()) > 0
         ) {
@@ -446,6 +447,50 @@ validate_structure <- function(structure, settings, add) {
       }
       check_dupes(qst_data$answerOptions %||% list(), "answerOptions")
       check_dupes(qst_data$subquestions %||% list(), "subquestions")
+
+      if (ls_type %in% c(";", ":", "1")) {
+        items <- if (ls_type == "1") {
+          qst_data$answerOptions %||% list()
+        } else {
+          qst_data$subquestions %||% list()
+        }
+        parts <- lapply(names(items), function(code) {
+          if (ls_type == "1") {
+            .ls_answer_parts(code, items[[code]])
+          } else {
+            .ls_axis_parts(code, items[[code]])
+          }
+        })
+        identities <- vapply(parts, function(part) {
+          paste(part$scale, part$code, sep = ":")
+        }, character(1))
+        if (any(vapply(parts, function(part) !nzchar(part$code), logical(1)))) {
+          add("error", loc_q, "Array codes must not be empty after removing suffixes.")
+        }
+        if (ls_type %in% c(";", ":")) {
+          legacy <- names(qst_data$answerOptions %||% list())
+          identities <- c(identities, paste("1", legacy, sep = ":"))
+          scales <- c(vapply(parts, `[[`, character(1), "scale"), rep("1", length(legacy)))
+          if (length(items) > 0L && !all(c("0", "1") %in% scales)) {
+            add("error", loc_q, "Text and numeric arrays require both X and Y subquestions.")
+          }
+        }
+        if (anyDuplicated(identities)) {
+          add("error", loc_q, "Duplicate TSV codes on the same scale after removing suffixes.")
+        }
+        for (i in seq_along(items)) {
+          explicit <- if (ls_type == "1") {
+            ans_attr(items[[i]], "type.scale", NULL)
+          } else {
+            sq_attr(items[[i]], "type.scale", NULL)
+          }
+          suffix <- if (ls_type == "1") "_([01])$" else "_(x|y)$"
+          if (!is.null(explicit) && grepl(suffix, names(items)[[i]]) &&
+              !identical(as.character(explicit), parts[[i]]$scale)) {
+            add("error", loc_q, paste0("Conflicting type.scale for '", names(items)[[i]], "'."))
+          }
+        }
+      }
     }
   }
 }
