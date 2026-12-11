@@ -61,6 +61,47 @@ test_that("codebook labels non-default relevance as Filter", {
 })
 
 
+test_that("group descriptions and filters are printed independently of question fields", {
+  seed <- bilingual_seed()
+  seed$structure$grp1$groupOptions$descriptions <- list(
+    de = "<strong>Beschreibung</strong>", en = "Description"
+  )
+  seed$structure$grp1$groupOptions$relevance <- "age >= 18"
+  df <- suppressMessages(build_lsdf(seed))
+
+  body <- LimeSeed:::.generate_qmd_body(
+    df, c("de", "en"), LimeSeed:::.codebook_fields(character()), "remove"
+  )
+  question <- match("### q1", body)
+  group <- body[seq_len(question - 1L)]
+
+  expect_true(any(group == "**Description:**"))
+  expect_true(any(group == "  **[de]** Beschreibung  "))
+  expect_true(any(group == "  **[en]** Description  "))
+  expect_equal(sum(group == "**Filter:** age >= 18"), 1L)
+  expect_false(any(grepl("Question text", body, fixed = TRUE)))
+
+  single <- LimeSeed:::.generate_qmd_body(
+    df, "en", LimeSeed:::.codebook_fields(NULL), "render"
+  )
+  expect_true(any(single == "**Description:** Description"))
+  expect_true(any(single == "**Filter:** age >= 18"))
+  expect_false(any(grepl("Beschreibung", single, fixed = TRUE)))
+})
+
+
+test_that("empty group descriptions and default or missing filters are omitted", {
+  df <- suppressMessages(build_lsdf(minimal_seed()))
+  for (input in list(df, df[, setdiff(names(df), "relevance"), drop = FALSE])) {
+    body <- LimeSeed:::.generate_qmd_body(
+      input, "de", LimeSeed:::.codebook_fields(NULL), "render"
+    )
+    expect_false(any(grepl("**Description:**", body, fixed = TRUE)))
+    expect_false(any(grepl("**Filter:**", body, fixed = TRUE)))
+  }
+})
+
+
 test_that("codebook body formats subquestions as indented content blocks", {
   df <- suppressMessages(build_lsdf(array_seed("de")))
   body <- LimeSeed:::.generate_qmd_body(
@@ -314,6 +355,31 @@ test_that("render_codebook renders compiled data and TSV files", {
   output <- file.path(dir, "seed.html")
   expect_equal(suppressMessages(seed_to_codebook(minimal_seed(), output)), output)
   expect_true(file.exists(output))
+})
+
+
+test_that("rendered codebooks include group descriptions and filters from data and TSV", {
+  skip_if_not(quarto::quarto_available())
+  dir <- tempfile("codebook-group-")
+  dir.create(dir)
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  seed <- bilingual_seed()
+  seed$structure$grp1$groupOptions$descriptions <- list(
+    de = "Gruppenbeschreibung", en = "Group description"
+  )
+  seed$structure$grp1$groupOptions$relevance <- "age >= 18"
+  df <- suppressMessages(build_lsdf(seed))
+  tsv <- file.path(dir, "survey.tsv")
+  suppressMessages(write_lsdf(df, tsv))
+
+  for (input in list(df, tsv)) {
+    output <- tempfile(tmpdir = dir, fileext = ".html")
+    render_codebook(input, output_file = output, fields = character())
+    html <- paste(readLines(output, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+    expect_match(html, "Gruppenbeschreibung", fixed = TRUE)
+    expect_match(html, "Group description", fixed = TRUE)
+    expect_match(html, "age &gt;= 18", fixed = TRUE)
+  }
 })
 
 

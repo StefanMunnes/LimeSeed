@@ -68,7 +68,9 @@ seed_to_codebook(
 ```
 
 `fields` replaces the defaults rather than adding to them. Omit it to include
-the default type, relevance, question text, and help text fields. The default
+the default type, relevance, question text, and help text fields. Group
+descriptions and non-default group filters are included independently of this
+selection. The default
 `html_mode = "render"` renders HTML after removing script tags; use `"remove"`
 to strip HTML or `"raw"` to inspect it. Only languages present in the survey
 are included. Review the resulting file before sharing it.

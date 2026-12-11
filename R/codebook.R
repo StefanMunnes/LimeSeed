@@ -455,10 +455,11 @@ seed_to_codebook <- function(
       if (nzchar(title) && !identical(title, name)) {
         lines <- c(lines, paste("**Title:**", title), "")
       }
-      desc <- .extract_multilang(block, "text", target_langs, mode)
-      if (nzchar(desc)) {
-        lines <- c(lines, paste("**Description:**", desc), "")
-      }
+      lines <- c(
+        lines,
+        .field_block_lines(block, "text", "Description", target_langs, mode),
+        .field_block_lines(block, "relevance", "Filter", target_langs, mode)
+      )
     } else if (cls == "Q") {
       current_section <- NULL
       lines <- c(lines, "", sprintf("### %s", name), "")
