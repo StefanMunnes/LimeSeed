@@ -15,6 +15,9 @@ Each question has a `type` and `questionTexts`. Some types also require
 `answerOptions` or `subquestions`. LimeSeed accepts readable type labels such as
 `"radio"` and `"array"`, as well as LimeSurvey type codes.
 
+For an overview of question types and available options you could also check the
+![LimeSurvey documentation](https://www.limesurvey.org/manual/Question_types).
+
 ## Find a type and its fields
 
 ```{r}

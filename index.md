@@ -14,9 +14,9 @@ codebook and inspect filter dependencies before inviting participants.
 
 ## A survey starts with a seed
 
-A seed contains survey `settings`, a `structure` of groups and questions, and
-optionally `quota` definitions. It can be one YAML file, separate YAML component
-files, or an R list. Save this example as `survey.yml`:
+A seed contains survey `settings`, the `structure` with groups and questions, 
+and optionally `quota` definitions. It can be one YAML file, separate YAML 
+component files, or an R list. Save this example as `survey.yml`:
 
 ```yaml
 settings:
@@ -42,11 +42,13 @@ structure:
 
 `work` groups the questions; `Satisfied` and `Improve` are question codes.
 Answer codes such as `A2`, rather than their displayed labels, are used in
-relevance expressions. The follow-up is shown when the respondent selects No.
-See [survey structure](articles/yaml-survey-structure.html) and
+relevance expressions. The follow-up is shown when the respondent selects 'No'.
+
+See [YAML syntax basics](yaml-basics.html), 
+[survey structure](articles/yaml-survey-structure.html), and
 [filter logic](articles/relevance-and-filter-logic.html) for details.
 
-## The modular framework
+## The modular functions framework
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="man/figures/pipeline_dark.png">
@@ -64,9 +66,9 @@ The nested boxes show convenience wrappers around the underlying functions:
    `render_codebook()`. The latter also accepts an existing TSV or compiled data
    frame. Both export and deployment wrappers can produce a codebook as well.
 4. `tsv_to_seed()` converts a LimeSurvey structure TSV back to an editable
-   seed. Review imported surveys: not every feature necessarily round-trips.
+   seed. Review transformed survey files: not every feature necessarily round-trips.
 
-Use the wrappers for everyday work, or call the stages separately to inspect or
+Use the wrappers for quick deployment, or call the functions separately to inspect or
 modify intermediate data. `validate_seed()` returns an issues table, **not**
 the seed; validate first and then pass the original seed to `build_lsdf()`.
 
@@ -107,12 +109,14 @@ Sys.setenv(
 seed_to_ls("survey.yml", open_ls = TRUE)
 ```
 
-Omit `settings.sid` or set `sid: null` for the first deployment. By default the
+Omit `sid` or set `sid: null` in the `settings` section for the first deployment. By default the
 assigned ID is written back to the YAML settings file. Later deployments using
 an existing ID require confirmation and **delete and recreate** that survey:
 responses, participants, and other server-side state must be treated as lost.
-Back up data first. `test = TRUE` is the deployment default; use `test = FALSE`
-only after review. See [deployment](articles/deploy-to-limesurvey.html) and
+Back up data first, if necessary.
+`test = TRUE` is the deployment default; use `test = FALSE` for production.
+
+See [deployment](articles/deploy-to-limesurvey.html) and
 [safe replacement](articles/survey-ids-and-safe-replacement.html).
 
 ## Explore further

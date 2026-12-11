@@ -74,6 +74,7 @@ and numbers, and have at most 20 characters.
 
 ## Related guides
 
+- [YAML basics for survey authors](yaml-basics.html)
 - [Questions, types, and options](question-types-and-options.html)
 - [Languages and translations](multilingual-surveys.html)
 - [Validate and build](validate-and-build.html)

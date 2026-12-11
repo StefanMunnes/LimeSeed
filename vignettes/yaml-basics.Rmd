@@ -1,0 +1,181 @@
+---
+title: "YAML basics for survey authors"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{YAML basics for survey authors}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+YAML lets you write a survey as nested, readable data. This guide introduces
+common syntax: groups and questions, comments, reusable answer scales, 
+multilingual text, and long HTML blocks.
+The examples are illustrative; validate and preview your own survey before use.
+
+## Indentation and mappings
+
+A mapping consists of `key: value` pairs. Indentation determines which entries
+belong together: in a combined seed, questions are nested under groups, and
+groups under `structure`.
+
+```yaml
+settings:
+  language: en
+  titles: Work survey
+
+structure:
+  work:                         # group
+    Hours:                      # question code
+      type: numerical input
+      questionTexts: How many hours do you work per week?
+      mandatory: 'Y'
+      min_num_value_n: 0
+      max_num_value_n: 80
+      suffix: hours per week
+```
+
+Use spaces, not tabs, for indentation; two spaces per level is a readable
+convention. Question codes should be unique, start with a letter, contain only
+letters and numbers, and be no longer than 20 characters. Keep codes stable:
+they can be referenced by filters, quotas, and exported data.
+
+A **structure-only** file begins with group names such as `work:`, without a
+`structure:` wrapper. It needs separate settings to form a complete seed. For
+arbitrary component filenames, pass a named list of paths:
+
+```{r}
+seed <- load_seed(list(
+  settings = "survey/01_settings.yml",
+  structure = "survey/02_structure.yml"
+))
+validate_seed(seed)
+```
+
+## Values, quotes, and comments
+
+YAML can read values as text, numbers, Booleans, or nulls. Use the value type
+expected by the field, not merely the spelling that looks right in the editor.
+
+```yaml
+type: numerical input          # plain text
+mandatory: 'Y'                 # text, not a YAML Boolean
+hidden: 1                      # numeric question option
+min_num_value_n: 0             # number
+sid: null                      # no survey ID; omit it for a first deployment
+questionTexts: 'Choose: yes or no?'
+relevance: "Status == 'A1'"
+```
+
+Place `sid` under `settings` and question attributes under a question. Quote
+text that could be interpreted as a Boolean or number, such as `'Yes'`, `'No'`,
+`'Y'`, or `'01'`; unquoted parsing can vary between YAML implementations.
+Quoting is also useful for colons, `#`, braces, and expressions. Single quotes
+are literal; write an apostrophe inside them twice (`'It''s optional'`). Double
+quotes support escapes such as `\n` and `\"`.
+
+`#` starts a comment outside quoted or block text. Comments can explain sources
+or temporarily disable a whole question, but are not survey content and are
+not retained when YAML is parsed into an R list. To keep a literal `#` in a
+value, quote the text. Never put passwords or other secrets in a survey file.
+
+## Answer codes and reusable scales
+
+Radio questions use `answerOptions`; arrays also use `subquestions`. Their keys
+are codes, while their values are labels displayed to respondents. Quote codes
+that must retain leading zeros.
+
+```yaml
+structure:
+  work:
+    Status:
+      type: radio
+      questionTexts: Are you employed?
+      answerOptions: &yesno
+        '01': 'Yes'
+        '02': 'No'
+    Remote:
+      type: radio
+      relevance: "Status == '01'"
+      questionTexts: Do you work remotely?
+      answerOptions: *yesno
+```
+
+`&yesno` defines an **anchor** for the answer mapping; `*yesno` is an **alias**
+that reuses it. Define the anchor before the alias, within the same YAML file:
+separately loaded component files cannot refer to one another's anchors. A
+change to the anchored scale affects every alias when the file is read again;
+use separate mappings if questions need different choices. Relevance compares
+an answer **code** such as `'01'`, not the translated label. Quote the entire
+expression so YAML reads it as text, then test the condition in LimeSurvey.
+
+## Long text and line breaks
+
+Use a folded block (`>-`) for readable paragraphs split across source lines.
+Ordinary line breaks within a paragraph become spaces; blank lines preserve
+paragraph breaks. The `-` removes the final newline.
+
+```yaml
+questionTexts: >-
+  How many hours do you normally work
+  in a week, including regular overtime?
+
+  Please give your best estimate.
+```
+
+Use a literal block (`|-`) when line breaks in the **parsed text** must be
+preserved, for example in code or text intended to remain line-oriented:
+
+```yaml
+questionTexts: |-
+  First line
+  Second line
+```
+
+`>` and `|` without `-` retain one final newline; `>+` and `|+` preserve
+trailing newlines. Indent all block content beneath its key. YAML preserves
+extra indentation inside the block, which matters for embedded code.
+
+Preserving a newline in YAML does not guarantee a visible line break in a web
+page: HTML normally collapses whitespace. For explicit display breaks, use
+HTML paragraphs or `<br>` and preview the imported survey:
+
+```yaml
+questionTexts: >-
+  <p>How many hours do you normally work?</p>
+  <p>Please include regular overtime.</p>
+```
+
+The survey could also contains HTML, CSS, JavaScript, and ExpressionScript
+placeholders such as `{TOKEN}` or `{if(...)}`. YAML stores these as text;
+LimeSurvey, not YAML, interprets them. For JavaScript or CSS, prefer literal
+blocks to avoid changing meaningful line breaks, and check server security
+settings and browser behavior. Do not include untrusted scripts or rely on
+scripts being allowed by every LimeSurvey installation.
+
+## Languages and a final check
+
+Use language codes as keys for translated text, while keeping question and
+answer codes unchanged across languages:
+
+```yaml
+questionTexts:
+  en: How satisfied are you?
+  de: Wie zufrieden sind Sie?
+```
+
+Declare the languages in survey settings and provide translations for each one.
+YAML parsing checks syntax, but does not establish that the survey is valid or
+that filters work as intended. Validate the complete seed, inspect any warnings,
+then preview and test all branches and languages in LimeSurvey.
+
+## Related guides
+
+- [Seed formats](seed-formats.html)
+- [Survey settings, groups, and questions](yaml-survey-structure.html)
+- [Languages and translations](multilingual-surveys.html)
+- [Relevance and filter logic](relevance-and-filter-logic.html)
+- [Validate and build](validate-and-build.html)

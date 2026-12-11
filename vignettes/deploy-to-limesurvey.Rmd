@@ -42,8 +42,7 @@ settings:
 ```
 
 ```{r}
-deployment <- seed_to_ls("survey.yml")
-deployment$sid
+seed_to_ls("survey.yml")
 ```
 
 If the stored ID already exists, LimeSeed shows its title, active status, and
@@ -53,15 +52,14 @@ server-side state as lost. Back up data first. This also applies in test mode.
 
 ## Options
 
-Create `output/` before retaining a TSV there. The default `test = TRUE` changes
-settings and questions for testing; set `test = FALSE` for a production build
-only after reviewing the survey.
+The default `test = TRUE` changes settings and questions for testing; 
+set `test = FALSE` for a production build only after reviewing the survey.
 
 ```{r}
 seed_to_ls(
   "survey.yml",
-  tsv_file = "output/survey.tsv", # retain the exact deployed TSV
-  codebook = "output/codebook.html", # render a codebook with Quarto
+  tsv_file = "survey.tsv", # retain the exact deployed TSV
+  codebook = "codebook.html", # render a codebook with Quarto
   test = TRUE, # default: build a test version
   open_ls = TRUE, # open the deployed survey in a browser
   write_sid = TRUE, # default: update the YAML settings file

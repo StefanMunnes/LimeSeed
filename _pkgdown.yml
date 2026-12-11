@@ -11,10 +11,11 @@ authors:
 home:
   title: LimeSeed — author, validate, and deploy LimeSurvey surveys from YAML
   links:
-  - text: Source code
-    href: https://github.com/StefanMunnes/LimeSeed
-  - text: Report an issue
-    href: https://github.com/StefanMunnes/LimeSeed/issues
+    # TODO Links kind of double, check if comment out helps
+  # - text: Source code
+  #   href: https://github.com/StefanMunnes/LimeSeed
+  # - text: Report an issue
+  #   href: https://github.com/StefanMunnes/LimeSeed/issues
 
 navbar:
   structure:
@@ -28,6 +29,8 @@ navbar:
       text: Guides
       menu:
       - text: Create surveys
+      - text: YAML basics for survey authors
+        href: articles/yaml-basics.html
       - text: Seed formats and YAML structure
         href: articles/seed-formats.html
       - text: Questions, types, and options
@@ -79,7 +82,7 @@ reference:
   - build_lsdf
   - write_lsdf
   - set_question_options
-- title: Discover LimeSurvey features
+- title: Get help for LimeSurvey features
   desc: Look up survey settings, question types, and type-specific options.
   contents:
   - lsh_settings
@@ -99,7 +102,7 @@ reference:
   - render_codebook
   # - lsf_inspect
   # - lsf_visualize
-- title: Deploy and manage surveys
+- title: Deploy and manage surveys remotely
   desc: Work with RemoteControl 2 deployments and survey IDs.
   contents:
   - tsv_to_ls
@@ -113,7 +116,7 @@ reference:
   - lsr_survey_summary
   - lsr_export_responses
   - lsr_write_sid
-- title: Import existing surveys
+- title: Transform existing surveys
   desc: Convert LimeSurvey TSV exports into editable LimeSeed seeds.
   contents:
   - tsv_to_seed
@@ -130,6 +133,7 @@ articles:
 - title: Create surveys
   desc: Author a valid seed and express common survey structures.
   contents:
+  - yaml-basics
   - seed-formats
   - yaml-survey-structure
   - question-types-and-options

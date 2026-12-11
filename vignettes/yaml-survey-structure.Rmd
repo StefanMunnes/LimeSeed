@@ -62,6 +62,7 @@ expressions or quotas refer to them.
 
 ## Related guides
 
+- [YAML basics for survey authors](yaml-basics.html)
 - [Questions, types, and options](question-types-and-options.html)
 - [Languages and translations](multilingual-surveys.html)
 - [Quotas](quotas.html)

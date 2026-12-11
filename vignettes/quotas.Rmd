@@ -44,6 +44,9 @@ corresponding message and URL translations for the languages in the survey.
 Quota behavior depends on LimeSurvey, so test both an open and a full quota on
 a test survey before fielding.
 
+For deeper explanation and allowed question types for quoats check the 
+![LimeSurvey documentation](https://www.limesurvey.org/manual/Survey_quotas). 
+
 ## Start from a template
 
 ```{r}
