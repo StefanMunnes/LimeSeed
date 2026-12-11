@@ -27,7 +27,7 @@ codebook generation, \code{TRUE} to write a codebook next to \code{file}, or a
 character path such as \code{"codebook.html"}.}
 
 \item{codebook_options}{Named list of additional options passed to
-\code{\link[=ls_codebook]{ls_codebook()}} when \code{codebook} is enabled.}
+\code{\link[=render_codebook]{render_codebook()}} when \code{codebook} is enabled.}
 
 \item{question_options}{Named list of question option overrides applied to
 all questions whose resolved type supports the option, before validation

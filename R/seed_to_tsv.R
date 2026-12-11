@@ -358,6 +358,9 @@ write_lsdf <- function(df, file) {
 #' [load_seed()] → [validate_seed()] -> [build_lsdf()] → [write_lsdf()] — in a single call.
 #' Use this with prepared seed file(s) or programmatic created or modified seed object.
 #' Always stops on errors.
+#' Dual-scale answer keys ending in `_0` or `_1` and text/numeric array
+#' subquestion keys ending in `_y` or `_x` are converted to LimeSurvey codes
+#' and scale columns when the TSV is built. See [tsv_to_seed()].
 #'
 #' @param seed Survey definition in any format accepted by [load_seed()]:
 #'   a path to a single YAML file, a path to a folder of YAML files, a
@@ -369,7 +372,7 @@ write_lsdf <- function(df, file) {
 #'   codebook generation, `TRUE` to write a codebook next to `file`, or a
 #'   character path such as `"codebook.html"`.
 #' @param codebook_options Named list of additional options passed to
-#'   [ls_codebook()] when `codebook` is enabled.
+#'   [render_codebook()] when `codebook` is enabled.
 #' @param question_options Named list of question option overrides applied to
 #'   all questions whose resolved type supports the option, before validation
 #'   and building. Invalid or inapplicable values are skipped with warnings.
@@ -465,7 +468,7 @@ seed_to_tsv <- function(
       codebook
     }
     do.call(
-      ls_codebook,
+      render_codebook,
       c(list(df = df, output_file = codebook_file), codebook_options)
     )
   }

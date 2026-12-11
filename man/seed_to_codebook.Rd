@@ -13,12 +13,12 @@ seed_to_codebook(seed, output_file = "codebook.html", validate = TRUE, ...)
 
 \item{validate}{Logical. Validate the seed before building.}
 
-\item{...}{Additional arguments passed to \code{\link[=ls_codebook]{ls_codebook()}}.}
+\item{...}{Additional arguments passed to \code{\link[=render_codebook]{render_codebook()}}.}
 }
 \value{
 Invisibly, the codebook output path.
 }
 \description{
 Convenience wrapper that runs \code{\link[=load_seed]{load_seed()}}, \code{\link[=validate_seed]{validate_seed()}},
-\code{\link[=build_lsdf]{build_lsdf()}}, and \code{\link[=ls_codebook]{ls_codebook()}} in sequence.
+\code{\link[=build_lsdf]{build_lsdf()}}, and \code{\link[=render_codebook]{render_codebook()}} in sequence.
 }

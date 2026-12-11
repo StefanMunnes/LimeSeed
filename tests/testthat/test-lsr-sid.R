@@ -1,6 +1,15 @@
 test_that("lsr_write_sid replaces an existing sid and preserves comments", {
   f <- tempfile(fileext = ".yaml")
-  writeLines(c("settings:", "  language: en", "  sid: 123 # old", "structure:", "  G1: {}"), f)
+  writeLines(
+    c(
+      "settings:",
+      "  language: en",
+      "  sid: 123 # old",
+      "structure:",
+      "  G1: {}"
+    ),
+    f
+  )
   lsr_write_sid(f, sid = 456)
   expect_equal(yaml::read_yaml(f)$settings$sid, 456L)
   expect_true(any(grepl("^  sid: 456 # old$", readLines(f))))

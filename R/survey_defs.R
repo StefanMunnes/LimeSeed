@@ -381,7 +381,7 @@ LS_QUESTION_TYPES <- list(
       "Matrix (Mehrere Texteingabefelder",
       "Text-Matrix"
     ),
-    requires = c("subquestions", "answerOptions"),
+    requires = "subquestions",
     description = list(
       de = "Matrixfrage mit Textfeldern.",
       en = "Matrix / array with text boxes."
@@ -398,7 +398,7 @@ LS_QUESTION_TYPES <- list(
       "Dropdown-Matrix",
       "Zahlen-Matrix"
     ),
-    requires = c("subquestions", "answerOptions"),
+    requires = "subquestions",
     description = list(
       de = "Matrixfrage mit nummerierten Dropdown-Boxen.",
       en = "Matrix / array question with numbered dropdown boxes."

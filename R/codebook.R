@@ -1,10 +1,13 @@
 # codebook.R - Quarto-based codebook generator
 
-#' Generate a LimeSurvey Codebook via Quarto
+#' Render a codebook from a compiled LimeSurvey survey
 #'
-#' @param df A data.frame from [build_lsdf()], a path to a LimeSurvey TSV file,
-#'   or a path to a seed YAML file (or list of YAML files, or seed list).
-#'   See [load_seed()] for full details on accepted seed formats.
+#' Render a compiled survey data frame or an existing LimeSurvey TSV with
+#' Quarto. For seed inputs, use [seed_to_codebook()] to validate and build the
+#' survey before rendering.
+#'
+#' @param df A data frame from [build_lsdf()] or a path to a LimeSurvey `.tsv`
+#'   survey-structure file.
 #' @param output_file Character. Default: `"codebook.html"`.
 #' @param lang Character vector. `"all"` or specific codes like `c("en", "de")`.
 #' @param fields Character vector of fields to include in question blocks.
@@ -24,8 +27,14 @@
 #' @param keep_qmd Logical. Keep the generated `.qmd` file for manual editing.
 #'
 #' @return Invisibly, the codebook output path.
+#' @examples
+#' \dontrun{
+#' df <- build_lsdf(load_seed("survey.yml"))
+#' render_codebook(df, "codebook.html")
+#' render_codebook("survey.tsv", "codebook.html")
+#' }
 #' @export
-ls_codebook <- function(
+render_codebook <- function(
   df,
   output_file = "codebook.html",
   lang = "all",
@@ -37,66 +46,18 @@ ls_codebook <- function(
 ) {
   html_mode <- match.arg(html_mode)
 
-  # Handle seed input: YAML file paths, folders, or seed lists
-  # First check if df is a character path to a YAML file or directory
-  if (is.character(df) && length(df) == 1) {
-    if (dir.exists(df)) {
-      # It's a folder with separate YAML files
-      seed <- load_seed(df)
-      df <- build_lsdf(seed)
-    } else if (file.exists(df) && !dir.exists(df)) {
-      # File exists and is not a directory - check if it's a TSV or YAML
-      ext <- tolower(tools::file_ext(df))
-      if (ext == "tsv") {
-        # It's a TSV file
-        df <- utils::read.delim(
-          df,
-          sep = "\t",
-          stringsAsFactors = FALSE,
-          quote = "\"",
-          na.strings = "",
-          check.names = FALSE
-        )
-      } else if (ext %in% c("yml", "yaml")) {
-        # It's a YAML seed file
-        seed <- load_seed(df)
-        df <- build_lsdf(seed)
-      } else {
-        # Unknown file type, try TSV first
-        df <- utils::read.delim(
-          df,
-          sep = "\t",
-          stringsAsFactors = FALSE,
-          quote = "\"",
-          na.strings = "",
-          check.names = FALSE
-        )
-      }
-    } else {
-      # Path doesn't exist - could be a seed list or invalid
-      trySeed <- tryCatch({
-        seed <- load_seed(df)
-        build_lsdf(seed)
-      }, error = function(e) NULL)
-      
-      if (!is.null(trySeed) && is.data.frame(trySeed)) {
-        df <- trySeed
-      } else {
-        stop("`df` must be a data frame (output of build_lsdf()), a path to a TSV file, or a path to a seed YAML file.")
-      }
+  if (is.character(df) && length(df) == 1L && !is.na(df) &&
+      tolower(tools::file_ext(df)) == "tsv" && !dir.exists(df)) {
+    if (!file.exists(df)) {
+      stop("TSV file does not exist: ", df, call. = FALSE)
     }
+    df <- .read_codebook_tsv(df)
   } else if (!is.data.frame(df)) {
-    # df is not a character string and not a data frame - try as seed list
-    trySeed <- tryCatch({
-      seed <- load_seed(df)
-      build_lsdf(seed)
-    }, error = function(e) NULL)
-    
-    if (!is.null(trySeed) && is.data.frame(trySeed)) {
-      df <- trySeed
-    } else {
-      stop("`df` must be a data frame (output of build_lsdf()), a path to a TSV file, or a valid seed.")
-    }
+    stop(
+      "`df` must be a compiled LimeSurvey data frame or a path to a .tsv file. ",
+      "For seed inputs, use `seed_to_codebook()`.",
+      call. = FALSE
+    )
   }
   ext <- tolower(tools::file_ext(output_file))
   if (!nzchar(ext)) {
@@ -190,15 +151,28 @@ ls_codebook <- function(
 }
 
 
+# Read a TSV without changing column names used by LimeSurvey.
+.read_codebook_tsv <- function(file) {
+  utils::read.delim(
+    file,
+    sep = "\t",
+    stringsAsFactors = FALSE,
+    quote = "\"",
+    na.strings = "",
+    check.names = FALSE
+  )
+}
+
+
 #' Generate a LimeSurvey Codebook from a LimeSeed seed
 #'
 #' Convenience wrapper that runs [load_seed()], [validate_seed()],
-#' [build_lsdf()], and [ls_codebook()] in sequence.
+#' [build_lsdf()], and [render_codebook()] in sequence.
 #'
 #' @param seed Survey definition in any format accepted by [load_seed()].
 #' @param output_file Character. Codebook output path.
 #' @param validate Logical. Validate the seed before building.
-#' @param ... Additional arguments passed to [ls_codebook()].
+#' @param ... Additional arguments passed to [render_codebook()].
 #'
 #' @return Invisibly, the codebook output path.
 #' @export
@@ -213,7 +187,7 @@ seed_to_codebook <- function(
     validate_seed(seed, file = NULL, stop_on_error = TRUE)
   }
   df <- build_lsdf(seed)
-  ls_codebook(df, output_file = output_file, ...)
+  render_codebook(df, output_file = output_file, ...)
 }
 
 

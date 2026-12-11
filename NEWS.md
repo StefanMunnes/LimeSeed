@@ -1,3 +1,7 @@
+- replace `ls_codebook()` with `render_codebook()` for compiled survey data
+  frames and TSV files; use `seed_to_codebook()` for validated seed inputs
+
+
 # LimeSeed 0.0.9
 
 - import LimeSurvey TSV survey exports with `tsv_to_seed()` as an R seed

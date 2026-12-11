@@ -168,7 +168,7 @@ test_that("codebook rejects output files without extension", {
   df <- suppressMessages(build_lsdf(minimal_seed()))
 
   expect_error(
-    LimeSeed::ls_codebook(df, output_file = "survey"),
+    LimeSeed::render_codebook(df, output_file = "survey"),
     "must include a file extension"
   )
 })
@@ -215,97 +215,105 @@ test_that("markdown hard breaks are added to each physical line", {
 })
 
 
-test_that("ls_codebook accepts seed YAML file path", {
-  temp_dir <- tempdir()
-  survey_yaml <- file.path(temp_dir, "survey.yaml")
-  survey_data <- list(
-    settings = list(
-      language = "en",
-      titles = list(en = "Test Survey")
-    ),
-    structure = list(
-      grp1 = list(
-        q1 = list(
-          type = "radio",
-          questionTexts = list(en = "Question?"),
-          answerOptions = list(
-            "1" = list(en = "Yes"),
-            "2" = list(en = "No")
-          )
-        )
-      )
-    )
+test_that("seed_to_codebook accepts a list, YAML file, or YAML folder", {
+  dir <- tempfile("codebook-seeds-")
+  dir.create(dir)
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  seed <- minimal_seed("en")
+  seed_file <- file.path(dir, "survey.yml")
+  folder <- file.path(dir, "survey")
+  dir.create(folder)
+  yaml::write_yaml(seed, seed_file)
+  yaml::write_yaml(seed$settings, file.path(folder, "settings.yml"))
+  yaml::write_yaml(seed$structure, file.path(folder, "structure.yml"))
+  local_mocked_bindings(
+    render_codebook = function(df, output_file, ...) {
+      stopifnot(is.data.frame(df))
+      output_file
+    },
+    .package = "LimeSeed"
   )
-  yaml::write_yaml(survey_data, survey_yaml)
-  
-  codebook_file <- file.path(temp_dir, "codebook.html")
-  result <- LimeSeed::ls_codebook(survey_yaml, output_file = codebook_file)
-  
-  expect_true(file.exists(result))
-  expect_true(file.exists(codebook_file))
+
+  for (input in list(seed, seed_file, folder)) {
+    expect_equal(suppressMessages(seed_to_codebook(input, "out.html")), "out.html")
+  }
 })
 
 
-test_that("ls_codebook accepts seed list", {
-  temp_dir <- tempdir()
-  survey_yaml <- file.path(temp_dir, "survey.yaml")
-  survey_data <- list(
-    settings = list(
-      language = "en",
-      titles = list(en = "Test Survey 2")
-    ),
-    structure = list(
-      grp1 = list(
-        q1 = list(
-          type = "radio",
-          questionTexts = list(en = "Question?"),
-          answerOptions = list(
-            "1" = list(en = "Yes")
-          )
-        )
-      )
-    )
-  )
-  yaml::write_yaml(survey_data, survey_yaml)
-  
-  seed <- LimeSeed::load_seed(survey_yaml)
-  codebook_file <- file.path(temp_dir, "codebook2.html")
-  result <- LimeSeed::ls_codebook(seed, output_file = codebook_file)
-  
-  expect_true(file.exists(result))
-  expect_true(file.exists(codebook_file))
+test_that("render_codebook rejects seeds and missing TSV files", {
+  seed_file <- tempfile(fileext = ".yml")
+  yaml::write_yaml(minimal_seed(), seed_file)
+  on.exit(unlink(seed_file), add = TRUE)
+
+  expect_error(render_codebook(minimal_seed()), "seed_to_codebook", fixed = TRUE)
+  expect_error(render_codebook(seed_file), "seed_to_codebook", fixed = TRUE)
+  expect_error(render_codebook(dirname(seed_file)), "seed_to_codebook", fixed = TRUE)
+  expect_error(render_codebook(tempfile(fileext = ".tsv")), "TSV file does not exist")
+  expect_error(render_codebook(NA_character_), "compiled LimeSurvey")
 })
 
 
-test_that("ls_codebook accepts folder with YAML files", {
-  temp_dir <- tempdir()
-  folder_dir <- file.path(temp_dir, "survey_folder")
-  dir.create(folder_dir)
-  
-  survey_data <- list(
-    settings = list(
-      language = "en",
-      titles = list(en = "Test Survey 3")
-    ),
-    structure = list(
-      grp1 = list(
-        q1 = list(
-          type = "radio",
-          questionTexts = list(en = "Question?"),
-          answerOptions = list(
-            "1" = list(en = "Yes")
-          )
-        )
-      )
-    )
+test_that("seed_to_codebook validates seeds by default and can skip validation", {
+  seed <- radio_seed()
+  seed$structure$grp1$q1$answerOptions <- NULL
+  local_mocked_bindings(
+    render_codebook = function(df, output_file, ...) output_file,
+    .package = "LimeSeed"
   )
-  
-  yaml::write_yaml(survey_data$settings, file.path(folder_dir, "settings.yml"))
-  yaml::write_yaml(survey_data$structure, file.path(folder_dir, "structure.yaml"))
-  
-  codebook_file <- file.path(temp_dir, "codebook3.html")
-  result <- LimeSeed::ls_codebook(folder_dir, output_file = codebook_file)
-  
-  expect_true(file.exists(result))
-  expect_true(file.exists(codebook_file))
+
+  expect_error(
+    suppressMessages(seed_to_codebook(seed, "out.html")),
+    "error"
+  )
+  expect_equal(
+    suppressMessages(seed_to_codebook(seed, "out.html", validate = FALSE)),
+    "out.html"
+  )
 })
+
+
+test_that("seed_to_tsv forwards its compiled data to the renderer", {
+  file <- tempfile(fileext = ".tsv")
+  on.exit(unlink(file), add = TRUE)
+  captured <- new.env(parent = emptyenv())
+  local_mocked_bindings(
+    render_codebook = function(df, output_file, ...) {
+      captured$df <- df
+      captured$output_file <- output_file
+      captured$options <- list(...)
+      invisible(output_file)
+    },
+    .package = "LimeSeed"
+  )
+
+  result <- suppressMessages(seed_to_tsv(
+    minimal_seed(), file, codebook = "report.html",
+    codebook_options = list(lang = "de")
+  ))
+  expect_true(file.exists(file))
+  expect_equal(captured$df, result)
+  expect_equal(captured$output_file, "report.html")
+  expect_equal(captured$options$lang, "de")
+})
+
+
+test_that("render_codebook renders compiled data and TSV files", {
+  skip_if_not(quarto::quarto_available())
+  dir <- tempfile("codebook-test-")
+  dir.create(dir)
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  df <- suppressMessages(build_lsdf(minimal_seed()))
+  tsv <- file.path(dir, "survey.tsv")
+  suppressMessages(write_lsdf(df, tsv))
+
+  for (input in list(df, tsv)) {
+    output <- tempfile(tmpdir = dir, fileext = ".html")
+    expect_equal(render_codebook(input, output_file = output), output)
+    expect_true(file.exists(output))
+  }
+  output <- file.path(dir, "seed.html")
+  expect_equal(suppressMessages(seed_to_codebook(minimal_seed(), output)), output)
+  expect_true(file.exists(output))
+})
+
+
