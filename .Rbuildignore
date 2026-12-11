@@ -6,3 +6,7 @@
 ^img
 ^misc
 ^inst/extdata/.*\.yml$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^\.github$

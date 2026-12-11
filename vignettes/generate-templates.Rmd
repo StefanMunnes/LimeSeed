@@ -1,0 +1,67 @@
+---
+title: "Generate YAML templates"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Generate YAML templates}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+Template helpers generate YAML-ready R objects for settings, questions, quotas,
+or a complete survey seed. Without `path`, they print a template and return an
+assignable R list. With `path`, they write YAML.
+
+## Generate a complete starter survey
+
+```{r}
+lst_seed(
+  path = "survey.yml",
+  example = "simple",
+  question_types = c("radio", "long text")
+)
+```
+
+When `path` is an existing directory, `lst_seed()` writes split `settings.yml`,
+`structure.yml`, and optional `quota.yml` files.
+
+Open the generated YAML, replace the sample texts and codes, and validate it
+before export. Templates are starting points, not finished questionnaires.
+For a split survey, create the destination directory first and then pass it as
+`path`; include `quota = TRUE` if you need the quota component.
+
+## Generate focused components
+
+```{r}
+lst_settings("simple", lang = c("en", "de"))
+lst_questions("radio", example = "full")
+lst_quota(path = "quota.yml")
+```
+
+Use `example = "minimal"`, `"simple"`, or `"full"` to control detail. Add
+`add_valid = TRUE` when you want inline YAML comments describing valid values or
+expected input types.
+
+```{r}
+lst_seed(example = "full", add_valid = TRUE)
+```
+
+To edit a generated template programmatically, assign it to an object instead
+of writing a file. Pass the edited list directly to the validation and export
+functions:
+
+```{r}
+seed <- lst_seed(example = "simple", question_types = "radio")
+seed$settings$titles <- "Team survey"
+validate_seed(seed)
+```
+
+## Related guides
+
+- [Create your first survey](getting-started.html)
+- [Seed formats and YAML structure](seed-formats.html)
+- [Discover settings, types, and options](discover-settings-types-and-options.html)
+- [LimeSurvey question types](https://www.limesurvey.org/manual/Question_types)

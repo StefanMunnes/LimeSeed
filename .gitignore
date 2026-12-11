@@ -11,5 +11,8 @@ TODO.md
 .posit/
 
 /.quarto/
+/docs/
+/pkgdown/
 
 **/*.quarto_ipynb
+docs

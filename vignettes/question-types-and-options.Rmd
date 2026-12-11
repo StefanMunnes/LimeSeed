@@ -1,0 +1,94 @@
+---
+title: "Questions, types, and options"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Questions, types, and options}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+Each question has a `type` and `questionTexts`. Some types also require
+`answerOptions` or `subquestions`. LimeSeed accepts readable type labels such as
+`"radio"` and `"array"`, as well as LimeSurvey type codes.
+
+## Find a type and its fields
+
+```{r}
+lsh_types("array")
+lsh_options("array", search = "validation")
+```
+
+Use the returned type search directly with `lsh_options()` when comparing types.
+
+```{r}
+lsh_types(c("array", "numerical")) |> lsh_options()
+```
+
+For example, a radio question uses named `answerOptions`, while an array
+typically uses both `subquestions` (rows) and `answerOptions` (scale values).
+Use `lsh_types("radio", details = TRUE)` to inspect requirements and
+`lst_questions("radio", example = "simple")` to generate a starter block.
+The option names returned by `lsh_options()` can be added to a compatible
+question in YAML. Validate and preview the result after changing them.
+
+## Dual-scale and two-axis arrays
+
+For `array dual scale` (LimeSurvey type `1`), put the first and second scale
+in `answerOptions` with `_0` and `_1` suffixes:
+
+```yaml
+dual:
+  type: array dual scale
+  questionTexts: Rate this item on both scales
+  subquestions:
+    SQ1: Item
+  answerOptions:
+    A1_0: First scale
+    A1_1: Second scale
+```
+
+For `array text` (type `;`) and `array numbers` (type `:`), put both axes in
+`subquestions`, using `_y` for rows and `_x` for columns:
+
+```yaml
+matrix:
+  type: array text
+  questionTexts: Enter values
+  subquestions:
+    SQ1_y: Row
+    SQ1_x: Column
+```
+
+The suffixes are LimeSeed notation, not part of the LimeSurvey codes. When
+building TSV, LimeSeed removes them and sets `type/scale` to `0` for `_0` and
+`_y`, or `1` for `_1` and `_x`. The importer restores the suffixes. Localized
+texts and other subquestion metadata can still be used. Older text/numeric
+seeds that put X-axis entries in `answerOptions` also remain supported.
+
+## Apply an option to compatible questions
+
+`set_question_options()` updates only question types that support each supplied
+option. It warns about unknown, invalid, or inapplicable values.
+
+```{r}
+seed <- load_seed("survey.yml")
+seed <- set_question_options(
+  seed,
+  list(hide_tip = 1, input_size = 4)
+)
+```
+
+The same `question_options` list can be passed to `seed_to_tsv()` or
+`seed_to_ls()`.
+
+## Related guides
+
+- [Write survey settings, groups, and questions](yaml-survey-structure.html)
+- [Discover settings, types, and options](discover-settings-types-and-options.html)
+- [Generate templates](generate-templates.html)
+- [LimeSurvey question types](https://www.limesurvey.org/manual/Question_types)
+- [LimeSurvey question settings](https://www.limesurvey.org/manual/Question_settings)

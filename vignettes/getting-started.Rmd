@@ -1,0 +1,62 @@
+---
+title: "Create your first LimeSurvey survey"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Create your first LimeSurvey survey}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+LimeSeed turns a readable survey **seed** into a LimeSurvey-compatible TSV file
+or deploys it directly to LimeSurvey. A seed is YAML or an R list containing
+survey settings and question structure.
+
+The examples assume `library(LimeSeed)` has been run and paths are relative to
+your working directory. They do not contact LimeSurvey until you deploy or
+manually import the TSV.
+
+## 1. Create a starter seed
+
+Generate a small YAML survey, then edit the generated file in your preferred
+editor.
+
+```{r}
+lst_seed(
+  path = "survey.yml",
+  question_types = c("radio", "long text")
+)
+```
+
+## 2. Validate before building
+
+Validation checks the seed structure, required question components, type-specific
+options, quota members, and common code problems.
+
+```{r}
+validate_seed("survey.yml")
+```
+
+## 3. Export a TSV for LimeSurvey
+
+```{r}
+dir.create("output", showWarnings = FALSE)
+seed_to_tsv("survey.yml", "output/survey.tsv")
+```
+
+Import the resulting file through LimeSurvey, or configure the API and use
+`seed_to_ls("survey.yml")` for direct deployment.
+TSV export defaults to the original survey settings (`test = FALSE`), whereas
+API deployment defaults to a test version. Use `test = TRUE` with
+`seed_to_tsv()` to produce a test-friendly manual import. Always preview the
+result in LimeSurvey before activating it.
+
+## Next steps
+
+- Learn the [seed formats and YAML structure](seed-formats.html).
+- Look up valid fields in [settings, types, and options](discover-settings-types-and-options.html).
+- Follow [deployment through the LimeSurvey API](deploy-to-limesurvey.html).
+- Consult the [LimeSurvey survey structure manual](https://www.limesurvey.org/manual/Survey_structure).

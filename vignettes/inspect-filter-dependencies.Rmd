@@ -1,0 +1,56 @@
+---
+title: "Inspect filter dependencies"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Inspect filter dependencies}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+`lsf_inspect()` audits relevance dependencies without changing the seed or
+blocking compilation. It accepts a structure YAML file, complete seed, R list,
+or the data frame returned by `build_lsdf()`.
+
+```{r}
+report <- lsf_inspect("survey.yml")
+
+report$valid
+report$issues
+report$dependencies
+```
+
+## What it checks
+
+The report identifies missing or ambiguous references, self-references, forward
+references, duplicate codes, and dependency cycles. It also lists questions that
+inherit a group-level relevance expression.
+
+```{r}
+subset(report$issues, type == "forward")
+report$group_members
+```
+
+If a question refers to a later question, move the source earlier or revise the
+expression, then run the inspection again. Use `report$dependencies` to trace
+which targets depend on a source and `report$group_members` to understand the
+scope of a group filter. The report does not change question order for you.
+
+It is a dependency checker, not a complete ExpressionScript evaluator: it does
+not verify answer values or prove whether a condition can ever be true.
+
+## Save a Markdown report
+
+```{r}
+lsf_inspect("survey.yml", file = "output/filter-report.md")
+```
+
+## Related guides
+
+- [Relevance and filter logic](relevance-and-filter-logic.html)
+- [Visualize filter flows](visualize-filter-flows.html)
+- [Validate and build](validate-and-build.html)
+- [LimeSurvey ExpressionScript](https://www.limesurvey.org/manual/ExpressionScript_-_Presentation)

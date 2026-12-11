@@ -1,0 +1,68 @@
+---
+title: "Discover settings, types, and options"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Discover settings, types, and options}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+Use LimeSeed's discovery helpers when you know what a survey should do but do
+not yet know the corresponding YAML field or LimeSurvey type.
+
+## Find survey settings
+
+Search by exact field name or text in the setting description.
+
+```{r}
+lsh_settings("refurl")
+lsh_settings("mail")
+```
+
+Inspect the names and supported values before adding a setting under `settings`.
+Search results describe LimeSeed's known fields; consult the server manual for
+the behavior of a setting in your LimeSurvey version.
+
+## Find question types
+
+Search with a type code, a label, or a descriptive term. Use `details = TRUE`
+when you want required components and available option names.
+
+```{r}
+lsh_types("array", details = TRUE)
+lsh_types(c("F", "N"))
+```
+
+## Find type-specific question options
+
+```{r}
+lsh_options("F", search = "validation")
+lsh_types("array") |> lsh_options()
+```
+
+For a particular option, search its name and inspect the types that support it:
+
+```{r}
+lsh_options(search = "hide_tip")
+lst_questions("numerical input", example = "simple")
+```
+
+Use the generated question as a starting point, then check the finished seed
+with `validate_seed()`; a recognized option is not necessarily appropriate for
+every question type.
+
+All three helpers can show English or German descriptions with `lang = "en"`
+or `lang = "de"`.
+
+## Related guides
+
+- [Questions, types, and options](question-types-and-options.html)
+- [Generate templates](generate-templates.html)
+- [Function reference](../reference/index.html)
+- [LimeSurvey general settings](https://www.limesurvey.org/manual/General_settings)
+- [LimeSurvey question types](https://www.limesurvey.org/manual/Question_types)
+- [LimeSurvey question settings](https://www.limesurvey.org/manual/Question_settings)

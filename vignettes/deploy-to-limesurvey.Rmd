@@ -1,0 +1,83 @@
+---
+title: "Deploy to LimeSurvey"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Deploy to LimeSurvey}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+`seed_to_ls()` builds a seed into a TSV and imports it through LimeSurvey's
+RemoteControl 2 API. Your LimeSurvey server must have the JSON-RPC interface
+enabled, and the API user needs survey permissions.
+
+## Configure credentials outside the seed
+
+```{r}
+Sys.setenv(
+  LIMESURVEY_URL = "https://limesurvey.example.org",
+  LIMESURVEY_USER = "deploy",
+  LIMESURVEY_PASSWORD = "..."
+)
+```
+
+Do not commit credentials into YAML files, R scripts, or GitHub Actions logs.
+
+## Deploy a seed
+
+For a first deployment, omit `sid` or set it to YAML `null`. LimeSurvey assigns
+an ID and, by default, LimeSeed writes it to `settings$sid` when it can locate
+the YAML settings file. An in-memory seed has no file to update; use the ID in
+the deployment result instead.
+
+```{yaml}
+settings:
+  language: en
+  titles: Work Attitudes
+  sid: null # alternatively omit sid
+```
+
+```{r}
+deployment <- seed_to_ls("survey.yml")
+deployment$sid
+```
+
+If the stored ID already exists, LimeSeed shows its title, active status, and
+answer count and asks you to type the exact ID before replacement. **Replacement
+deletes and recreates the survey**; treat responses, participants, and other
+server-side state as lost. Back up data first. This also applies in test mode.
+
+## Options
+
+Create `output/` before retaining a TSV there. The default `test = TRUE` changes
+settings and questions for testing; set `test = FALSE` for a production build
+only after reviewing the survey.
+
+```{r}
+seed_to_ls(
+  "survey.yml",
+  tsv_file = "output/survey.tsv", # retain the exact deployed TSV
+  codebook = "output/codebook.html", # render a codebook with Quarto
+  test = TRUE, # default: build a test version
+  open_ls = TRUE, # open the deployed survey in a browser
+  write_sid = TRUE, # default: update the YAML settings file
+  confirm_sid = NULL # default: prompt before replacing an existing survey
+)
+```
+
+Without `tsv_file`, a temporary TSV is removed after deployment. For an
+intentional non-interactive replacement, set `confirm_sid` to the **exact ID**
+to be replaced; it is not a general bypass for confirmation. Deployment does
+not activate the survey. Review it first and activate it explicitly when ready.
+
+## Related guides
+
+- [Survey IDs and safe replacement](survey-ids-and-safe-replacement.html)
+- [Export TSV and test mode](export-tsv-and-test-mode.html)
+- [Import an existing TSV](import-existing-tsv.html)
+- [LimeSurvey RemoteControl 2 API](https://www.limesurvey.org/manual/RemoteControl_2_API)
+- [LimeSurvey global interface settings](https://www.limesurvey.org/manual/Global_settings)

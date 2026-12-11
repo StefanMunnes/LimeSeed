@@ -1,0 +1,61 @@
+---
+title: "Define quotas"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Define quotas}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+Quotas live in the optional top-level `quota` component. Each quota defines a
+limit and one or more question/answer members.
+
+```yaml
+quota:
+  quota_female:
+    limit: 150 # maximum number of matching respondents
+    members: # question code and matching answer code
+      Gender: F
+    action: 1 # action when the quota is full
+    active: 1 # enable the quota
+    autoloadURL: 1 # automatically redirect to the specified URL
+    messageTexts: # shown when the quota is reached
+      en: Thank you — this quota is full.
+      de: Vielen Dank — diese Quote ist erfüllt.
+    urls: # destination when the quota is reached
+      en: https://example.org/quota-reached
+      de: https://example.org/quote-erreicht
+    urlDescriptions: # link text
+      en: More information
+      de: Mehr Informationen
+```
+
+Quota members must refer to existing survey questions and valid answer or
+subquestion codes. For array quotas, use the `SubQuestion-Answer` form required
+by LimeSurvey.
+
+In this example, `Gender` must be a question in `structure` with an answer code
+`F`. The quota refers to the code, not the displayed answer label. Supply the
+corresponding message and URL translations for the languages in the survey.
+Quota behavior depends on LimeSurvey, so test both an open and a full quota on
+a test survey before fielding.
+
+## Start from a template
+
+```{r}
+lst_quota(path = "quota.yml", lang = c("en", "de"))
+```
+
+Run `validate_seed()` after adding or changing a quota; it checks required
+fields, values, supported question types, and member references.
+
+## Related guides
+
+- [LimeSurvey survey quotas](https://www.limesurvey.org/manual/Survey_quotas)
+- [Write survey settings, groups, and questions](yaml-survey-structure.html)
+- [Validate and build](validate-and-build.html)
+- [Generate templates](generate-templates.html)

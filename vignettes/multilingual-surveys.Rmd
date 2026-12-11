@@ -1,0 +1,71 @@
+---
+title: "Languages and translations"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Languages and translations}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+Set one primary language with `settings$language`. Add other languages with
+`additional_languages`, then provide translated text as named mappings.
+
+```yaml
+settings:
+  language: en
+  additional_languages: de
+  titles:
+    en: Customer survey
+    de: Kundenbefragung
+
+structure:
+  intro:
+    Q1:
+      type: radio
+      questionTexts:
+        en: How satisfied are you?
+        de: Wie zufrieden sind Sie?
+      answerOptions:
+        A1:
+          optionTexts:
+            en: Satisfied
+            de: Zufrieden
+        A2:
+          optionTexts:
+            en: Not satisfied
+            de: Nicht zufrieden
+```
+
+The same pattern works for group titles/descriptions, help text, defaults,
+answer options, subquestions, quota messages, and language-aware question
+options. When a translation is missing, building uses the primary language and
+then another non-empty text as a fallback for structure texts where appropriate.
+Survey-level localized settings are handled separately, so provide translations
+for each language rather than relying on fallback. Check each language in the
+deployed survey; a fallback can otherwise hide a missing translation.
+
+For several additional languages, provide their codes separated by spaces, for
+example `additional_languages: "de fr"`. Answer codes remain the same across
+languages, so conditions refer to `A1` or `A2`, not translated labels.
+
+## Generate a multilingual starter
+
+```{r}
+lst_seed(
+  path = "survey.yml",
+  lang = c("en", "de"),
+  question_types = c("radio", "long text")
+)
+```
+
+## Related guides
+
+- [Write survey settings, groups, and questions](yaml-survey-structure.html)
+- [Generate templates](generate-templates.html)
+- [Create codebooks](codebooks.html)
+- [Import an existing TSV](import-existing-tsv.html)
+- [LimeSurvey multilingual surveys](https://www.limesurvey.org/manual/Multilingual_survey)

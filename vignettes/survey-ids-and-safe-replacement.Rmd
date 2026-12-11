@@ -1,0 +1,59 @@
+---
+title: "Survey IDs and safe replacement"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Survey IDs and safe replacement}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+`settings$sid` identifies the LimeSurvey survey that a seed should replace.
+Leave it empty or `null` for a new survey; LimeSurvey assigns an ID on first
+deployment.
+
+```yaml
+settings:
+  sid: null
+```
+
+## Replacement is destructive
+
+When the stored ID already exists, LimeSeed reports the existing survey and asks
+for an exact ID confirmation before deleting and recreating it. Treat stored
+responses, tokens, and other server-side survey state as lost on replacement.
+This applies to both test and production deployments. Back up anything you need
+before confirming; canceling at the prompt leaves the existing survey unchanged.
+
+For a non-interactive production run, provide the exact current ID explicitly:
+
+```{r}
+seed_to_ls(
+  "survey.yml",
+  test = FALSE,
+  confirm_sid = 123456
+)
+```
+
+To deliberately create a new survey instead, clear `settings$sid` before
+deployment. Use `write_sid = FALSE` only when you do not want LimeSeed to write
+the newly assigned ID back to the YAML settings file.
+If the input is an in-memory R list, there is no settings file to update: save
+the `sid` from the deployment result and manage it explicitly for future runs.
+
+## Inspect and manage survey IDs
+
+```{r}
+lsr_list_surveys()
+lsr_write_sid("survey.yml", sid = 123456)
+lsr_open_ls(123456)
+```
+
+## Related guides
+
+- [Deploy to LimeSurvey](deploy-to-limesurvey.html)
+- [Export TSV and test mode](export-tsv-and-test-mode.html)
+- [LimeSurvey export and backup](https://www.limesurvey.org/manual/Display/Export_survey)

@@ -1,0 +1,57 @@
+---
+title: "Relevance and filter logic"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Relevance and filter logic}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+Use `relevance` to show a group, question, subquestion, or answer option only
+when an ExpressionScript condition applies. Keep source questions before the
+elements that use them.
+
+```yaml
+structure:
+  employment:
+    Status:
+      type: radio
+      questionTexts: Are you employed?
+      answerOptions:
+        A1: 'Yes'
+        A2: 'No'
+  details:
+    JobTitle:
+      type: short text
+      questionTexts: What is your job title?
+      relevance: "Status == 'A1'"
+```
+
+For a group-level filter, put `relevance` under `groupOptions`; it applies to
+every question in that group.
+
+```yaml
+details:
+  groupOptions:
+    relevance: "Status == 'A1'"
+```
+
+LimeSeed does not evaluate every possible ExpressionScript condition. Instead,
+use `lsf_inspect()` to check whether referenced question variables exist,
+occur earlier, and do not form a cycle.
+
+The comparison uses the answer code `A1`, not the displayed label `Yes`.
+Inspection checks references, not whether a particular response produces the
+intended result. Preview both branches in LimeSurvey, including unanswered
+questions, before collecting responses.
+
+## Related guides
+
+- [Inspect filter dependencies](inspect-filter-dependencies.html)
+- [Visualize filter flows](visualize-filter-flows.html)
+- [Validate and build](validate-and-build.html)
+- [LimeSurvey ExpressionScript](https://www.limesurvey.org/manual/ExpressionScript_-_Presentation)

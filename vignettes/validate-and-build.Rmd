@@ -1,0 +1,57 @@
+---
+title: "Validate and build a survey"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Validate and build a survey}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+The normal shortcut is `seed_to_tsv()`: it loads, validates, builds, and writes
+the survey in one call. Use the explicit stages when you need to inspect or
+modify an intermediate object.
+
+```{r}
+seed <- load_seed("survey.yml")
+validate_seed(seed)
+
+lsdf <- build_lsdf(seed)
+write_lsdf(lsdf, "output/survey.tsv")
+```
+
+Create `output/` before writing. Validation returns an issues table, not the
+seed, so do not pipe its result into `build_lsdf()`. The explicit builder does
+not validate automatically; keep the separate validation call when bypassing a
+wrapper. The compiled data frame can also be passed to `render_codebook()`.
+
+## Capture all validation findings
+
+`validate_seed()` returns an issues data frame invisibly. Set
+`stop_on_error = FALSE` when a script should inspect errors itself.
+
+```{r}
+issues <- validate_seed(
+  "survey.yml",
+  file = "output/validation.txt",
+  stop_on_error = FALSE
+)
+
+subset(issues, severity == "error")
+```
+
+Errors prevent a normal build; warnings report questionable but buildable input.
+With `stop_on_error = FALSE`, inspect `severity` before deciding whether to
+continue; this option does not turn an invalid seed into a valid survey.
+Validation does not replace previewing the imported questionnaire or testing
+relevance logic in LimeSurvey.
+
+## Related guides
+
+- [Export TSV and test mode](export-tsv-and-test-mode.html)
+- [Inspect filter dependencies](inspect-filter-dependencies.html)
+- [Create codebooks](codebooks.html)
+- [LimeSurvey survey logic](https://www.limesurvey.org/manual/Show_logic_file)

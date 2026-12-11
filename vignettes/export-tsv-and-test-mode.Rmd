@@ -1,0 +1,62 @@
+---
+title: "Export TSV and create a test survey"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Export TSV and create a test survey}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+Use `seed_to_tsv()` when you need a manual-import file, an archive of the
+generated survey, or a build artifact before API deployment.
+
+```{r}
+seed_to_tsv("survey.yml", "output/survey.tsv")
+```
+
+Create `output/` first. By default `seed_to_tsv()` uses `test = FALSE`, so the
+file reflects the original seed settings. Keep this production-oriented file
+separate from the test version below.
+
+## Build a safer test version
+
+With `test = TRUE`, LimeSeed enables backward navigation and question indexing,
+marks titles as drafts, and makes hidden or mandatory questions visible as
+clearly marked test content.
+
+```{r}
+seed_to_tsv(
+  "survey.yml",
+  "output/survey-test.tsv",
+  test = TRUE
+)
+```
+
+Test mode also makes mandatory questions optional. These changes are applied
+to the build, not written back to your YAML. Do not use a test build to collect
+production responses. API deployment uses `test = TRUE` by default, unlike TSV
+export.
+
+## Add a codebook or bulk option override
+
+```{r}
+seed_to_tsv(
+  "survey.yml",
+  "output/survey.tsv",
+  codebook = "output/codebook.html",
+  question_options = list(hide_tip = 1)
+)
+```
+
+The parent output directory must already exist.
+
+## Related guides
+
+- [Validate and build](validate-and-build.html)
+- [Create codebooks](codebooks.html)
+- [Deploy to LimeSurvey](deploy-to-limesurvey.html)
+- [LimeSurvey survey import](https://www.limesurvey.org/manual/Create_a_survey)

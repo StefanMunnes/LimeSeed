@@ -1,0 +1,81 @@
+---
+title: "Seed formats and YAML structure"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Seed formats and YAML structure}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+A **seed** is LimeSeed's survey definition. Every input is normalized to a list
+with `settings`, `structure`, and optional `quota` components.
+
+## Choose an input format
+
+Use one combined YAML file for small surveys:
+
+```yaml
+settings:
+  language: en
+  titles: Customer survey
+structure:
+  intro:
+    Q1:
+      type: long text
+      questionTexts: What should we improve?
+```
+
+For larger surveys, keep components in a directory:
+
+```text
+survey/
+├── settings.yml
+├── structure.yml
+└── quota.yml        # optional
+```
+
+LimeSeed also accepts a seed assembled in R, or a named list mixing YAML paths
+and pre-built lists.
+
+Each split file contains its component directly: for example, `settings.yml`
+starts with `language:` and `titles:`, not another `settings:` wrapper. The
+folder needs both settings and structure files; a quota file is optional.
+
+```{r}
+seed <- load_seed("survey/")
+seed$settings$anonymized <- "N"
+
+seed_to_tsv(seed, "output/survey.tsv")
+```
+
+Alternatively, name explicit component paths, useful when filenames do not
+follow the folder convention:
+
+```{r}
+seed <- load_seed(list(
+  settings = "config/settings.yml",
+  structure = "questions/main.yml"
+))
+validate_seed(seed)
+```
+
+Changes to the loaded R list affect the next build, not the original YAML file.
+Create the output directory before writing a TSV.
+
+## Keep codes stable
+
+Group and question keys are the stable identifiers used in survey logic. Use
+short, meaningful question codes that start with a letter, contain only letters
+and numbers, and have at most 20 characters.
+
+## Related guides
+
+- [Questions, types, and options](question-types-and-options.html)
+- [Languages and translations](multilingual-surveys.html)
+- [Validate and build](validate-and-build.html)
+- [Import an existing LimeSurvey TSV](import-existing-tsv.html)
+- [LimeSurvey survey structure](https://www.limesurvey.org/manual/Survey_structure)

@@ -1,0 +1,96 @@
+---
+title: "Create codebooks"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Create codebooks}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+LimeSeed creates Quarto-based codebooks for review, sharing, and documentation.
+Quarto must be available on the machine doing the rendering. Choose an HTML,
+DOCX, or PDF output filename; PDF uses Quarto's Typst format.
+
+## Start with a seed
+
+The convenience wrapper loads, validates, and builds a seed before rendering:
+```{r}
+seed_to_codebook(
+  "survey.yml",
+  output_file = "output/codebook.html"
+)
+```
+
+The export and deployment wrappers can also produce a codebook from the survey
+they build. They validate the seed before building:
+```{r}
+seed_to_ls(
+  "survey.yml",
+  codebook = "output/codebook.docx"
+)
+```
+
+## Start with a TSV or data frame
+
+Use `render_codebook()` for a previously compiled LimeSurvey data frame or a
+survey-structure TSV, including one exported from LimeSurvey. It does not
+validate a seed:
+```{r}
+render_codebook(
+  "survey.tsv",
+  output_file = "codebook.pdf"
+)
+```
+
+## Options
+
+Select available languages and question fields, and exclude variables that are
+not relevant to the intended audience:
+```{r}
+seed_to_codebook(
+  "survey.yml",
+  output_file = "codebook.pdf",
+  lang = c("en", "de"), # choose languages present in the survey
+  fields = c(
+    # named character vector: labels on the left, field names on the right
+    "Question" = "text",
+    "Required" = "mandatory"
+  ),
+  rm_hidden = TRUE, # omit hidden questions
+  rm_vars = c("Intro"), # omit questions by variable name
+  html_mode = "raw", # show HTML as code rather than rendering it
+  keep_qmd = TRUE # keep the generated Quarto source for editing
+)
+```
+
+`fields` replaces the defaults rather than adding to them. Omit it to include
+the default type, relevance, question text, and help text fields. The default
+`html_mode = "render"` renders HTML after removing script tags; use `"remove"`
+to strip HTML or `"raw"` to inspect it. Only languages present in the survey
+are included. Review the resulting file before sharing it.
+
+When generating a codebook alongside a TSV or deployment, pass render options
+as a named `codebook_options` list:
+```{r}
+seed_to_ls(
+  "survey.yml",
+  codebook = "output/codebook.docx",
+  codebook_options = list(
+    lang = "en"
+  )
+)
+```
+
+Deployment defaults to test mode, so its codebook describes the test-modified
+survey. Use `seed_to_codebook()` or a production export when reviewing the
+original settings instead.
+
+## Related guides
+
+- [Languages and translations](multilingual-surveys.html)
+- [Export TSV and test mode](export-tsv-and-test-mode.html)
+- [Validate and build](validate-and-build.html)

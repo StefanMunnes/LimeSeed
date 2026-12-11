@@ -1,0 +1,157 @@
+url: https://stefanmunnes.github.io/LimeSeed/
+
+template:
+  bootstrap: 5
+  light-switch: true
+
+authors:
+  Stefan Munnes:
+    href: https://github.com/StefanMunnes
+
+home:
+  title: LimeSeed — author, validate, and deploy LimeSurvey surveys from YAML
+  links:
+  - text: Source code
+    href: https://github.com/StefanMunnes/LimeSeed
+  - text: Report an issue
+    href: https://github.com/StefanMunnes/LimeSeed/issues
+
+navbar:
+  structure:
+    left: [home, getstarted, guides, reference, news]
+    right: [search, github, lightswitch]
+  components:
+    getstarted:
+      text: Get started
+      href: articles/getting-started.html
+    guides:
+      text: Guides
+      menu:
+      - text: Create surveys
+      - text: Seed formats and YAML structure
+        href: articles/seed-formats.html
+      - text: Questions, types, and options
+        href: articles/question-types-and-options.html
+      - text: Languages and translations
+        href: articles/multilingual-surveys.html
+      - text: Quotas
+        href: articles/quotas.html
+      - text: Relevance and filter logic
+        href: articles/relevance-and-filter-logic.html
+      - text: '---'
+      - text: Build and review
+      - text: Validate and build
+        href: articles/validate-and-build.html
+      - text: Export TSV and test mode
+        href: articles/export-tsv-and-test-mode.html
+      - text: Create codebooks
+        href: articles/codebooks.html
+      - text: Inspect filter dependencies
+        href: articles/inspect-filter-dependencies.html
+      - text: Visualize filter flows
+        href: articles/visualize-filter-flows.html
+      - text: '---'
+      - text: Deploy and convert
+      - text: Deploy to LimeSurvey
+        href: articles/deploy-to-limesurvey.html
+      - text: Survey IDs and safe replacement
+        href: articles/survey-ids-and-safe-replacement.html
+      - text: Import an existing TSV
+        href: articles/import-existing-tsv.html
+      - text: '---'
+      - text: Discover and scaffold
+      - text: Discover settings, types, and options
+        href: articles/discover-settings-types-and-options.html
+      - text: Generate templates
+        href: articles/generate-templates.html
+
+reference:
+- title: Start here
+  desc: Read a seed, validate it, and produce or deploy a survey.
+  contents:
+  - load_seed
+  - validate_seed
+  - seed_to_tsv
+  - seed_to_ls
+- title: Build and configure surveys
+  desc: Work with the compiled LimeSurvey data frame and apply bulk question options.
+  contents:
+  - build_lsdf
+  - write_lsdf
+  - set_question_options
+- title: Discover LimeSurvey features
+  desc: Look up survey settings, question types, and type-specific options.
+  contents:
+  - lsh_settings
+  - lsh_types
+  - lsh_options
+- title: Generate templates
+  desc: Scaffold settings, questions, quota definitions, or a complete seed.
+  contents:
+  - lst_settings
+  - lst_questions
+  - lst_quota
+  - lst_seed
+- title: Review and inspect surveys
+  desc: Produce codebooks and audit or visualize relevance dependencies.
+  contents:
+  - seed_to_codebook
+  - render_codebook
+  - lsf_inspect
+  - lsf_visualize
+- title: Deploy and manage surveys
+  desc: Work with RemoteControl 2 deployments and survey IDs.
+  contents:
+  - tsv_to_ls
+  - lsr_list_surveys
+  - lsr_open_ls
+  - lsr_activate_survey
+  - lsr_activate_tokens
+  - lsr_add_participants
+  - lsr_participants
+  - lsr_invite_participants
+  - lsr_survey_summary
+  - lsr_export_responses
+  - lsr_write_sid
+- title: Import existing surveys
+  desc: Convert LimeSurvey TSV exports into editable LimeSeed seeds.
+  contents:
+  - tsv_to_seed
+- title: Output objects
+  desc: Printed summaries returned by deployment and filter-inspection helpers.
+  contents:
+  - print.lsr_deployment
+  - print.ls_filter_report
+articles:
+- title: Get started
+  navbar: ~
+  contents:
+  - getting-started
+- title: Create surveys
+  desc: Author a valid seed and express common survey structures.
+  contents:
+  - seed-formats
+  - yaml-survey-structure
+  - question-types-and-options
+  - multilingual-surveys
+  - quotas
+  - relevance-and-filter-logic
+- title: Build and review
+  desc: Validate survey definitions and create review artifacts.
+  contents:
+  - validate-and-build
+  - export-tsv-and-test-mode
+  - codebooks
+  - inspect-filter-dependencies
+  - visualize-filter-flows
+- title: Deploy and convert
+  desc: Send surveys to LimeSurvey or move existing surveys into LimeSeed.
+  contents:
+  - deploy-to-limesurvey
+  - survey-ids-and-safe-replacement
+  - import-existing-tsv
+- title: Discover and scaffold
+  desc: Look up available functionality and generate YAML starting points.
+  contents:
+  - discover-settings-types-and-options
+  - generate-templates

@@ -1,0 +1,68 @@
+---
+title: "Import an existing LimeSurvey TSV"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Import an existing LimeSurvey TSV}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+Use `tsv_to_seed()` to convert a LimeSurvey survey-structure TSV export into a
+LimeSeed seed. It imports settings, translated text, question attributes,
+subquestions, answer options, and quotas where available.
+Use a tab-separated **survey structure** export, not a response-data export or
+an `.lss` archive. Some LimeSurvey versions offer the tab-separated structure
+with a `.txt` extension; save or rename it with a `.tsv` extension for these
+examples. `tsv_to_seed()` can read either filename extension. Exporting a
+structure does not back up responses or participants.
+
+## Return an editable R list
+
+```{r}
+seed <- tsv_to_seed("limesurvey-export.tsv")
+seed$settings$anonymized <- "Y"
+```
+
+## Write YAML directly
+
+One filename creates a combined seed:
+
+```{r}
+tsv_to_seed("limesurvey-export.tsv", "survey.yml")
+```
+
+A directory creates `settings.yml`, `structure.yml`, and `quota.yml` when a
+quota exists:
+
+```{r}
+tsv_to_seed("limesurvey-export.tsv", "survey-yaml/")
+```
+
+Group keys use the primary-language names from the TSV, while translated
+titles are retained in `groupOptions$titles`. Empty or repeated names are
+assigned unique keys with a warning. The absolute path of each written file is
+reported after writing. Dual-scale answer keys use `_0` or `_1`; text/numeric
+array subquestion keys use `_x` or `_y`. These suffixes are converted back to
+LimeSurvey scale columns on export. Other TSV features may not round trip, so
+review the resulting seed.
+
+## Next step: validate the imported seed
+
+```{r}
+validate_seed("survey-yaml/")
+```
+
+After validation, export a new TSV and inspect it in a separate test survey.
+Compare question order, types, translations, quotas, and relevance with the
+original. Conversion is not a guarantee of a lossless round trip.
+
+## Related guides
+
+- [Seed formats and YAML structure](seed-formats.html)
+- [Validate and build](validate-and-build.html)
+- [Deploy to LimeSurvey](deploy-to-limesurvey.html)
+- [LimeSurvey survey export](https://www.limesurvey.org/manual/Display/Export_survey)

@@ -1,0 +1,70 @@
+---
+title: "Write survey settings, groups, and questions"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Write survey settings, groups, and questions}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+A complete seed has `settings` and `structure`; `quota` is optional. Structure
+is organized as **groups → questions**.
+
+The group key organizes questions; `groupOptions` supplies optional group-level
+metadata. Question keys become identifiers in survey logic and exports, so
+choose stable, unique codes. Quote values such as `'Y'` to avoid YAML parsers
+interpreting them as Boolean values.
+
+```yaml
+settings:
+  language: en
+  titles: Customer survey
+
+structure:
+  demographics:
+    groupOptions:
+      titles: About you
+    Age:
+      type: numerical input
+      questionTexts: How old are you?
+      mandatory: 'Y'
+      min_num_value_n: 18
+      max_num_value_n: 99
+```
+
+## Answer options and subquestions
+
+Use `answerOptions` for list/radio-style answers and `subquestions` for arrays,
+multiple-choice questions, and other types that require them.
+
+```yaml
+Satisfaction:
+  Rating:
+    type: array
+    questionTexts: Rate each item.
+    subquestions:
+      quality: Product quality
+      service: Customer service
+    answerOptions:
+      1: Poor
+      5: Excellent
+```
+
+Question requirements differ by type. Use [question type discovery](discover-settings-types-and-options.html)
+before authoring unfamiliar structures, then run `validate_seed()`.
+Indentation determines which questions belong to a group. Keep answer codes
+stable when changing labels or translations, particularly when relevance
+expressions or quotas refer to them.
+
+## Related guides
+
+- [Questions, types, and options](question-types-and-options.html)
+- [Languages and translations](multilingual-surveys.html)
+- [Quotas](quotas.html)
+- [Relevance and filter logic](relevance-and-filter-logic.html)
+- [LimeSurvey survey structure](https://www.limesurvey.org/manual/Survey_structure)
+- [LimeSurvey question types](https://www.limesurvey.org/manual/Question_types)

@@ -1,0 +1,67 @@
+---
+title: "Visualize filter flows"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Visualize filter flows}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+`lsf_visualize()` creates an interactive network from an inspected survey.
+Install the suggested `visNetwork` and `htmlwidgets` packages before using it.
+
+```{r}
+lsf_visualize("survey.yml")
+```
+
+Groups are ordered left to right. Solid blue arrows are direct dependencies,
+dashed orange arrows are group-level filters, and red elements identify
+unresolved or invalid references.
+Hover over a source variable to see its direct targets by canonical ID, their
+relevance expressions, and the questions in directly filtered groups. Script
+blocks are omitted from hover text. These are references, not evaluated outcomes.
+The filter expression stays visible. Move the pointer onto the hover card and
+click `Includes N questions` to expand a group's complete question list.
+
+## Choose which variables to show
+
+`show = "default"` includes all groups and questions, plus subquestions with
+direct or inherited filters or involved in a dependency. `show = "filtered"` includes
+elements with direct or inherited filters, dependency sources, and the parent
+questions and groups needed to place them. `show = "all"` includes all groups,
+questions and subquestions. In every mode, answer options appear only when
+directly filtered; unresolved references appear with their targets. A survey
+without filters cannot be displayed in `"filtered"` mode.
+
+```{r}
+lsf_visualize("survey.yml", show = "filtered")
+lsf_visualize("survey.yml", show = "all")
+```
+
+Start with the default view to understand the overall questionnaire. Switch to
+`"filtered"` for a focused review of the filter network, or `"all"` to include
+otherwise unrelated subquestions. Hover over nodes and follow arrows from the
+source to the dependent element; use the inspection report for a tabular list
+of issues and dependencies.
+
+## Save a standalone graph
+
+```{r}
+lsf_visualize(
+  "survey.yml",
+  show = "all",
+  file = "output/filter-flow.html"
+)
+```
+
+The HTML output embeds its resources and does not require Pandoc.
+
+## Related guides
+
+- [Inspect filter dependencies](inspect-filter-dependencies.html)
+- [Relevance and filter logic](relevance-and-filter-logic.html)
+- [LimeSurvey ExpressionScript](https://www.limesurvey.org/manual/ExpressionScript_-_Presentation)
