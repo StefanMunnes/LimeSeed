@@ -97,8 +97,8 @@ reference:
   contents:
   - seed_to_codebook
   - render_codebook
-  - lsf_inspect
-  - lsf_visualize
+  # - lsf_inspect
+  # - lsf_visualize
 - title: Deploy and manage surveys
   desc: Work with RemoteControl 2 deployments and survey IDs.
   contents:
