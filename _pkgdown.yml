@@ -121,7 +121,7 @@ reference:
   desc: Printed summaries returned by deployment and filter-inspection helpers.
   contents:
   - print.lsr_deployment
-  - print.ls_filter_report
+  # - print.ls_filter_report
 articles:
 - title: Get started
   navbar: ~
