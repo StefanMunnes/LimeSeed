@@ -95,7 +95,6 @@ lsr_write_sid <- function(seed, sid, file = NULL) {
 
 
 # YAML text update
-
 .seed_set_sid_text <- function(path, key, value) {
   if (!is.character(path) || length(path) != 1L || !file.exists(path)) {
     stop("Seed file does not exist: ", path, call. = FALSE)
@@ -105,6 +104,8 @@ lsr_write_sid <- function(seed, sid, file = NULL) {
   raw_bytes <- readBin(path, "raw", n = file.size(path))
   crlf <- file.size(path) > 1L &&
     any(raw_bytes[-file.size(path)] == 13 & raw_bytes[-1] == 10)
+  final_newline <- length(raw_bytes) > 0L &&
+    raw_bytes[[length(raw_bytes)]] == as.raw(10)
 
   lines <- readLines(path, warn = FALSE, encoding = "UTF-8")
   n <- length(lines)
@@ -191,7 +192,10 @@ lsr_write_sid <- function(seed, sid, file = NULL) {
     lines <- append(lines, paste0(indent, key, ": ", value), after = insert_at)
   }
 
-  writeLines(lines, path, sep = if (crlf) "\r\n" else "\n", useBytes = TRUE)
+  sep <- if (crlf) "\r\n" else "\n"
+  text <- paste0(paste(lines, collapse = sep), if (final_newline) sep else "")
+  con <- file(path, open = "wb")
+  on.exit(close(con), add = TRUE)
+  writeLines(text, con, sep = "", useBytes = TRUE)
   invisible(path)
 }
-
